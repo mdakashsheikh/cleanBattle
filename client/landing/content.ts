@@ -1,0 +1,188 @@
+import type { ServiceIconName } from './ServiceIcon';
+
+export type Language = 'bn' | 'en';
+
+interface TextBlock {
+    title: string;
+    text: string;
+}
+
+export interface LandingContent {
+    metaTitle: string;
+    metaDescription: string;
+    nav: { services: string; signs: string; steps: string; quote: string };
+    otherLanguage: { label: string; href: string };
+    hero: { title: [string, string]; text: string; primary: string; secondary: string; imageAlt: string };
+    services: { title: string; text: string; main: (TextBlock & { icon: ServiceIconName })[]; more: (TextBlock & { icon: ServiceIconName })[] };
+    signs: { title: string; text: string; items: TextBlock[] };
+    steps: { title: string; items: TextBlock[] };
+    form: {
+        title: string;
+        text: string;
+        call: string;
+        name: string;
+        phone: string;
+        phoneHint: string;
+        zone: string;
+        category: string;
+        service: string;
+        address: string;
+        message: string;
+        optional: string;
+        choose: string;
+        other: string;
+        submit: string;
+        sending: string;
+        successTitle: string;
+        successText: string;
+        again: string;
+        failed: string;
+        tooMany: string;
+        unavailable: string;
+    };
+    footer: string;
+}
+
+const bn: LandingContent = {
+    metaTitle: 'CleanBattle | পানির ট্যাংক ও পাইপলাইন পরিষ্কার',
+    metaDescription: 'ওভারহেড ট্যাংক, পানির পাইপলাইন, সোফা, কার্পেট ও পুরো বাসা পরিষ্কার করার সার্ভিস।',
+    nav: { services: 'সার্ভিস', signs: 'কখন দরকার', steps: 'যেভাবে কাজ হয়', quote: 'দাম জানুন' },
+    otherLanguage: { label: 'English', href: '/en' },
+    hero: {
+        title: ['ট্যাংক পরিষ্কার,', 'তবেই পানি পরিষ্কার।'],
+        text: 'ছাদের ট্যাংক থেকে রান্নাঘরের কল পর্যন্ত, পানি যে পথে আসে আমরা সেই পুরো পথ পরিষ্কার করি। সাথে সোফা, কার্পেট আর পুরো বাসার ডিপ ক্লিনিং।',
+        primary: 'দাম জানুন',
+        secondary: 'সার্ভিসগুলো দেখুন',
+        imageAlt: 'ছাদের পানির ট্যাংক থেকে পাইপ হয়ে কলে পরিষ্কার পানি আসছে'
+    },
+    services: {
+        title: 'আমরা যা পরিষ্কার করি',
+        text: 'বাসা, অফিস, রেস্টুরেন্ট বা হাসপাতাল, যেখানেই দরকার।',
+        main: [
+            { icon: 'tank', title: 'ওভারহেড ট্যাংক', text: 'ট্যাংকের তলার কাদা, দেয়ালের শ্যাওলা আর জমে থাকা ময়লা তুলে ভেতরটা ধুয়ে দিই।' },
+            { icon: 'pipe', title: 'পানির পাইপলাইন', text: 'পাইপের ভেতরে জমা আয়রন আর ময়লা বের করি, যাতে পানি আবার ঠিকমতো চলে।' }
+        ],
+        more: [
+            { icon: 'sofa', title: 'সোফা', text: 'ধুলা, দাগ আর গন্ধ দূর করা' },
+            { icon: 'carpet', title: 'কার্পেট', text: 'আঁশের ভেতরের ময়লা তোলা' },
+            { icon: 'home', title: 'পুরো বাসা', text: 'ঘরের কোণ থেকে ফ্যান পর্যন্ত ডিপ ক্লিনিং' },
+            { icon: 'kitchen', title: 'রান্নাঘর', text: 'হুড, চুলা আর টাইলসের তেল চিটচিটে ভাব' }
+        ]
+    },
+    signs: {
+        title: 'কখন বুঝবেন ট্যাংক বা পাইপ পরিষ্কার দরকার?',
+        text: 'এর যেকোনো একটা মিললেই একবার দেখিয়ে নেওয়া ভালো।',
+        items: [
+            { title: 'পানিতে গন্ধ', text: 'কল ছাড়লেই ভ্যাপসা বা লোহার মতো গন্ধ আসে।' },
+            { title: 'পানির রং ঘোলা', text: 'সকালে প্রথম পানি হলদে বা লালচে দেখায়।' },
+            { title: 'তলানি জমে', text: 'বালতিতে পানি রাখলে নিচে কাদা বা বালি পড়ে।' },
+            { title: 'পানির চাপ কম', text: 'ট্যাংক ভরা, তবু কলে পানি আসে ধীরে।' }
+        ]
+    },
+    steps: {
+        title: 'যেভাবে কাজ হয়',
+        items: [
+            { title: 'ফর্ম পূরণ করুন', text: 'কী পরিষ্কার করতে হবে আর কোন এলাকায়, জানিয়ে দিন।' },
+            { title: 'আমরা ফোন করি', text: 'কাজটা বুঝে নিয়ে দাম আর সময় ঠিক করি।' },
+            { title: 'এসে পরিষ্কার করি', text: 'ঠিক করা সময়ে গিয়ে কাজ শেষ করি।' }
+        ]
+    },
+    form: {
+        title: 'দাম জানতে চান?',
+        text: 'ফর্মটা পূরণ করুন। কাজের ধরন আর জায়গা জেনে আমরা ফোন করে দাম জানাব।',
+        call: 'অথবা সরাসরি যোগাযোগ করুন',
+        name: 'আপনার নাম',
+        phone: 'ফোন নম্বর',
+        phoneHint: 'যেমন 01XXXXXXXXX',
+        zone: 'এলাকা',
+        category: 'জায়গার ধরন',
+        service: 'কোন সার্ভিস দরকার',
+        address: 'ঠিকানা',
+        message: 'আর কিছু জানাতে চান?',
+        optional: 'ঐচ্ছিক',
+        choose: 'বেছে নিন',
+        other: 'অন্যান্য',
+        submit: 'অনুরোধ পাঠান',
+        sending: 'পাঠানো হচ্ছে...',
+        successTitle: 'আপনার অনুরোধ পেয়েছি',
+        successText: 'কাজের দাম আর সময় ঠিক করতে আমরা আপনাকে ফোন করব।',
+        again: 'আরেকটি অনুরোধ পাঠান',
+        failed: 'অনুরোধটি পাঠানো যায়নি। ফোন নম্বর ঠিক আছে কি না দেখে আবার চেষ্টা করুন।',
+        tooMany: 'অনেকবার পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+        unavailable: 'ফর্মটি এখন কাজ করছে না। একটু পর পেজটি আবার খুলুন।'
+    },
+    footer: 'পানির ট্যাংক, পাইপলাইন ও বাসা পরিষ্কারের সার্ভিস'
+};
+
+const en: LandingContent = {
+    metaTitle: 'CleanBattle | Water tank and pipeline cleaning',
+    metaDescription: 'Cleaning for overhead tanks, water pipelines, sofas, carpets and whole homes.',
+    nav: { services: 'Services', signs: 'When to clean', steps: 'How it works', quote: 'Get a price' },
+    otherLanguage: { label: 'বাংলা', href: '/' },
+    hero: {
+        title: ['Clean water starts', 'with a clean tank.'],
+        text: 'From the tank on your roof to the tap in your kitchen, we clean the whole path your water takes. We also clean sofas, carpets and entire homes.',
+        primary: 'Get a price',
+        secondary: 'See our services',
+        imageAlt: 'Clean water running from a rooftop tank through a pipe to a tap'
+    },
+    services: {
+        title: 'What we clean',
+        text: 'For homes, offices, restaurants and hospitals.',
+        main: [
+            { icon: 'tank', title: 'Overhead tanks', text: 'We remove the mud at the bottom, the algae on the walls and the dirt in between, then wash the inside.' },
+            { icon: 'pipe', title: 'Water pipelines', text: 'We clear out the iron and dirt that build up inside the pipes, so water flows properly again.' }
+        ],
+        more: [
+            { icon: 'sofa', title: 'Sofas', text: 'Dust, stains and smells removed' },
+            { icon: 'carpet', title: 'Carpets', text: 'Dirt lifted out of the fibres' },
+            { icon: 'home', title: 'Whole homes', text: 'Deep cleaning, from corners to fans' },
+            { icon: 'kitchen', title: 'Kitchens', text: 'Grease off the hood, stove and tiles' }
+        ]
+    },
+    signs: {
+        title: 'How do you know it is time to clean?',
+        text: 'If you notice any one of these, have your tank and pipes checked.',
+        items: [
+            { title: 'The water smells', text: 'A musty or metallic smell when you open the tap.' },
+            { title: 'The water is cloudy', text: 'The first water in the morning looks yellow or reddish.' },
+            { title: 'Dirt settles', text: 'Mud or sand collects at the bottom of a full bucket.' },
+            { title: 'The flow is weak', text: 'The tank is full, but the tap still runs slowly.' }
+        ]
+    },
+    steps: {
+        title: 'How it works',
+        items: [
+            { title: 'Fill in the form', text: 'Tell us what needs cleaning and where you are.' },
+            { title: 'We call you', text: 'We go over the job and agree on a price and a time.' },
+            { title: 'We come and clean', text: 'We arrive at the agreed time and finish the job.' }
+        ]
+    },
+    form: {
+        title: 'Want to know the price?',
+        text: 'Fill in the form. Once we know the job and the place, we will call you with a price.',
+        call: 'Or contact us directly',
+        name: 'Your name',
+        phone: 'Phone number',
+        phoneHint: 'For example 01XXXXXXXXX',
+        zone: 'Area',
+        category: 'Type of place',
+        service: 'Service you need',
+        address: 'Address',
+        message: 'Anything else we should know?',
+        optional: 'optional',
+        choose: 'Choose one',
+        other: 'Other',
+        submit: 'Send request',
+        sending: 'Sending...',
+        successTitle: 'We have your request',
+        successText: 'We will call you to agree on the price and time.',
+        again: 'Send another request',
+        failed: 'Your request was not sent. Check your phone number and try again.',
+        tooMany: 'Too many requests. Please try again in a few minutes.',
+        unavailable: 'The form is not working right now. Please reload the page in a moment.'
+    },
+    footer: 'Water tank, pipeline and home cleaning'
+};
+
+export const landingContent: Record<Language, LandingContent> = { bn, en };

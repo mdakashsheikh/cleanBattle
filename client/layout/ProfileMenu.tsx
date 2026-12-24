@@ -1,0 +1,37 @@
+'use client';
+import { Menu } from 'primereact/menu';
+import { Toast } from 'primereact/toast';
+import { useRef } from 'react';
+import { useNotify } from '@/hooks/useNotify';
+import { LOGIN_PATH } from '@/services/api';
+import { authService } from '@/services/auth';
+import { useAdmin } from './context/authcontext';
+
+const ProfileMenu = () => {
+    const admin = useAdmin();
+    const menu = useRef<Menu>(null);
+    const { toast, notifyError } = useNotify();
+
+    const logout = async () => {
+        try {
+            await authService.logout();
+            // A full page load also drops the customer data kept in memory.
+            window.location.replace(LOGIN_PATH);
+        } catch (error) {
+            notifyError(error);
+        }
+    };
+
+    return (
+        <>
+            <Toast ref={toast} />
+            <Menu ref={menu} id="profile-menu" popup popupAlignment="right" className="w-64" model={[{ label: admin.email, items: [{ label: 'Log out', icon: 'pi pi-sign-out', command: logout }] }]} />
+            <button type="button" className="p-link layout-topbar-button" aria-label="Profile" aria-controls="profile-menu" aria-haspopup onClick={(e) => menu.current?.toggle(e)}>
+                <i className="pi pi-user"></i>
+                <span>Profile</span>
+            </button>
+        </>
+    );
+};
+
+export default ProfileMenu;

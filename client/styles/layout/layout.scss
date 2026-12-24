@@ -1,11 +1,17 @@
 @import './_variables';
-@import "./_mixins";
-@import "./_main";
-@import "./_topbar";
-@import "./_menu";
-@import "./_config";
-@import "./_content";
-@import "./_footer";
-@import "./_responsive";
-@import "./_utils";
-@import "./_typography";
+@import './_mixins';
+
+@layer base {
+    @import './_main';
+    @import './_typography';
+}
+
+@layer components {
+    @import './_topbar';
+    @import './_menu';
+    @import './_content';
+    @import './_footer';
+    @import './_responsive';
+    @import './_utils';
+    @import './_timeline';
+}
