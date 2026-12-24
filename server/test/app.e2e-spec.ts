@@ -322,4 +322,15 @@ describe('CleanBattle API', () => {
     await http().delete(`/delete-customer-info/${saved[0]._id}`).expect(200);
     expect((await mine()).item).toBeUndefined();
   });
+
+  // Last, because it uses up the limit for the other tests.
+  it('accepts many website requests, but not endless ones', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 31; i++) {
+      const res = await anonymous().post('/quote-request').send({});
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(0, 20)).not.toContain(429);
+    expect(statuses.at(-1)).toBe(429);
+  });
 });
