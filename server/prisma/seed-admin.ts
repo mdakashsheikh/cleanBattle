@@ -16,6 +16,15 @@ export const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: url }, { schema }),
 });
 
+/** Leaves an existing admin alone: the email and password may have been changed in the admin panel. */
+export async function seedFirstAdmin() {
+  if ((await prisma.admin.count()) > 0) {
+    console.log('Admin: kept the existing login');
+    return;
+  }
+  await seedAdmin();
+}
+
 /** Creates the admin from .env, or gives an existing one the password from .env. */
 export async function seedAdmin() {
   const email = requireEnv('ADMIN_EMAIL').toLowerCase();
@@ -28,7 +37,7 @@ export async function seedAdmin() {
   await prisma.admin.upsert({
     where: { email },
     create: { email, passwordHash },
-    update: { passwordHash },
+    update: { passwordHash, loginVersion: { increment: 1 } },
   });
   console.log(`Admin: ${email} can log in with the password from .env`);
 }

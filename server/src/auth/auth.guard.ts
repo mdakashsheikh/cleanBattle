@@ -6,11 +6,11 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { AuthService, type AdminProfile } from './auth.service.js';
+import { AuthService, type Session } from './auth.service.js';
 import { IS_PUBLIC } from './public.decorator.js';
 import { SESSION_COOKIE } from './session-cookie.js';
 
-export type AdminRequest = Request & { admin: AdminProfile };
+export type AdminRequest = Request & { session: Session };
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -28,13 +28,13 @@ export class AuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AdminRequest>();
     const token: unknown = request.cookies?.[SESSION_COOKIE];
-    const admin =
+    const session =
       typeof token === 'string'
-        ? await this.authService.findByToken(token)
+        ? await this.authService.findSession(token)
         : null;
-    if (!admin) throw new UnauthorizedException('Please log in');
+    if (!session) throw new UnauthorizedException('Please log in');
 
-    request.admin = admin;
+    request.session = session;
     return true;
   }
 }

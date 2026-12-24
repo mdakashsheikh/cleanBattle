@@ -18,8 +18,12 @@ After changing `prisma/schema.prisma`, run `npm run db:migrate -- --name what_ch
 ## Login
 
 Every route needs a login, except those marked `@Public()`. There is no sign up:
-admins come from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. To change the
-password, edit `.env` and run `npm run db:admin`.
+the first admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. After
+that, the name, email and password are changed on the profile page. A new
+password logs out every other browser.
+
+Forgot the password? Put the login email and a new password in `.env` and run
+`npm run db:admin`. With an email that does not exist yet, it adds a new admin.
 
 When it goes online, set `NODE_ENV=production` (the login cookie then needs
 HTTPS) and serve the client and the API from the same domain, such as

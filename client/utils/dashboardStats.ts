@@ -51,12 +51,13 @@ function countWeek(scheduled: ScheduledFollowUp[], now: Date): DayCount[] {
     });
 }
 
-/** Everything the dashboard shows. Inactive customers are left out, as in the Manager Panel. */
-export function getDashboardStats(allCustomers: CustomerInfo[], now = new Date()) {
-    const customers = allCustomers.filter((customer) => customer.is_active === '1');
+const getActive = (customers: CustomerInfo[]) => customers.filter((customer) => customer.is_active === '1');
+
+/** Follow ups that have a date, earliest first. Inactive customers are left out, as in the Manager Panel. */
+export function getScheduledFollowUps(customers: CustomerInfo[], now = new Date()) {
     const today = startOfDay(now);
 
-    const scheduled = customers
+    return getActive(customers)
         .flatMap((customer): ScheduledFollowUp[] => {
             const follow = customer.follows[0];
             if (!follow?.followDate) return [];
@@ -65,6 +66,12 @@ export function getDashboardStats(allCustomers: CustomerInfo[], now = new Date()
             return [{ customer, follow, date, status: getStatus(date, today) }];
         })
         .sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/** Everything the dashboard shows. */
+export function getDashboardStats(allCustomers: CustomerInfo[], now = new Date()) {
+    const customers = getActive(allCustomers);
+    const scheduled = getScheduledFollowUps(allCustomers, now);
 
     return {
         activeCount: customers.length,

@@ -77,7 +77,7 @@ npm run dev
 | Phone, WhatsApp and email on the website | Edit `client/landing/contact.ts` |
 | Texts on the website | Edit `client/landing/content.ts` |
 | Choices in the website form | Use Master Data in the admin panel |
-| Admin password | Edit `server/.env`, then run `npm run db:admin` in `server` |
+| Admin name, email and password | Open the profile page in the admin panel |
 
 ## After pulling new code
 
@@ -92,7 +92,7 @@ cd ../client && npm install
 | --- | --- |
 | `Configuration key "DATABASE_URL" does not exist` | `server/.env` is missing. Copy it from `.env.example`. |
 | "Cannot reach the server" in the browser | Start the server with `npm run start:dev` in `server`. |
-| "Wrong email or password" | Check `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env`, then run `npm run db:admin`. |
+| Forgot the admin password | Put your login email and a new password in `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env`, then run `npm run db:admin` in `server`. |
 
 More details: [server/README.md](server/README.md) (login, going online, tests) and [client/README.md](client/README.md) (folders, checks).
 

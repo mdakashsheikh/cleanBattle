@@ -4,6 +4,16 @@ export type ActiveStatus = '0' | '1';
 export interface Admin {
     id: string;
     email: string;
+    /** Empty until the admin fills it in. */
+    name: string;
+    createdAt: string;
+}
+
+export interface ProfilePayload {
+    name: string;
+    email: string;
+    /** Only needed to change the email. */
+    currentPassword?: string;
 }
 
 export interface MasterData {

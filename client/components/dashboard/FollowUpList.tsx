@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { FollowUpStatus, ScheduledFollowUp } from '@/utils/dashboardStats';
+import { formatTime } from '@/utils/formatTime';
 
 const STATUS: Record<FollowUpStatus, { label: string; icon: string; badge: string; dateBox: string }> = {
     overdue: { label: 'Overdue', icon: 'pi-exclamation-circle', badge: 'bg-red-100 text-red-700', dateBox: 'bg-red-50 text-red-700' },
@@ -8,8 +9,6 @@ const STATUS: Record<FollowUpStatus, { label: string; icon: string; badge: strin
 };
 
 const MAX_ROWS = 4;
-
-const formatTime = (value: string | Date) => new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 const FollowUpList = ({ items }: { items: ScheduledFollowUp[] }) => {
     if (items.length === 0) {
