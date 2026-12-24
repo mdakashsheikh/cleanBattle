@@ -86,7 +86,12 @@ describe('CleanBattle API', () => {
 
     it('returns the admin without the password hash', async () => {
       const { body } = await http().get('/auth/me').expect(200);
-      expect(body).toEqual({ id: expect.any(String), email: ADMIN.email });
+      expect(body).toEqual({
+        id: expect.any(String),
+        email: ADMIN.email,
+        name: '',
+        createdAt: expect.any(String),
+      });
     });
 
     it('gives the same answer for a wrong email and a wrong password', async () => {
@@ -119,6 +124,52 @@ describe('CleanBattle API', () => {
 
       await agent.post('/auth/logout').expect(204);
       await agent.get('/get-zone').expect(401);
+    });
+
+    it('updates the profile, and asks for the password to change the email', async () => {
+      const update = (body: object) => http().patch('/auth/me').send(body);
+      const { email } = ADMIN;
+      const newEmail = 'e2e-new@example.com';
+
+      const { body } = await update({ name: ' Test Admin ', email }).expect(
+        200,
+      );
+      expect(body).toMatchObject({ name: 'Test Admin', email });
+      expect(body).not.toHaveProperty('passwordHash');
+
+      await update({ name: '', email: newEmail }).expect(400);
+      await update({ name: '', email: 'not an email' }).expect(400);
+      await prisma.admin.create({
+        data: { email: newEmail, passwordHash: 'x' },
+      });
+      const change = {
+        name: '',
+        email: newEmail,
+        currentPassword: ADMIN.password,
+      };
+      await update(change).expect(409);
+      await prisma.admin.delete({ where: { email: newEmail } });
+      await update(change).expect(200);
+      await update({ ...change, email }).expect(200);
+    });
+
+    it('changes the password and logs out other browsers', async () => {
+      const other = request.agent(app.getHttpServer());
+      await other.post('/auth/login').send(ADMIN).expect(200);
+
+      const newPassword = 'another-password';
+      const change = (currentPassword: string, next: string) =>
+        http()
+          .post('/auth/change-password')
+          .send({ currentPassword, newPassword: next });
+      await change('wrong', newPassword).expect(400);
+      await change(ADMIN.password, 'short').expect(400);
+      await change(ADMIN.password, newPassword).expect(204);
+
+      await http().get('/auth/me').expect(200);
+      await other.get('/auth/me').expect(401);
+      await anonymous().post('/auth/login').send(ADMIN).expect(401);
+      await change(newPassword, ADMIN.password).expect(204);
     });
 
     it('stops guessing after too many tries', async () => {

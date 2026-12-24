@@ -119,7 +119,10 @@ model Admin {
   id           String   @id @default(uuid()) @db.Uuid
   /// Always lower case.
   email        String   @unique
+  name         String   @default("")
   passwordHash String   @map("password_hash")
+  /// Goes up with every new password. Logins made with an older number stop working.
+  loginVersion Int      @default(0) @map("login_version")
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@map("admins")

@@ -6,13 +6,19 @@ import { getErrorMessage } from '@/services/api';
 import { authService } from '@/services/auth';
 import type { Admin } from '@/types';
 
-const AuthContext = createContext<Admin | null>(null);
+interface AuthContextValue {
+    admin: Admin;
+    /** Call it after saving the profile. */
+    setAdmin: (admin: Admin) => void;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 /** The logged in admin. Only for components inside `AuthProvider`. */
-export function useAdmin(): Admin {
-    const admin = useContext(AuthContext);
-    if (!admin) throw new Error('useAdmin needs an AuthProvider');
-    return admin;
+export function useAuth(): AuthContextValue {
+    const auth = useContext(AuthContext);
+    if (!auth) throw new Error('useAuth needs an AuthProvider');
+    return auth;
 }
 
 /** Shows its content only to a logged in admin. Others are sent to the login page by the API client. */
@@ -33,7 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         load();
     }, [load]);
 
-    if (admin) return <AuthContext value={admin}>{children}</AuthContext>;
+    if (admin) return <AuthContext value={{ admin, setAdmin }}>{children}</AuthContext>;
     if (!error) return <AppLoadingScreen />;
 
     return (

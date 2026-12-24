@@ -1,4 +1,4 @@
-import { prisma, seedAdmin } from './seed-admin.js';
+import { prisma, seedFirstAdmin } from './seed-admin.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = Date.now();
@@ -173,7 +173,7 @@ async function seed<T extends { name: string }>(
 }
 
 try {
-  await seedAdmin();
+  await seedFirstAdmin();
   await seed('Data sources', prisma.dataSource, dataSources);
   await seed('Data groups', prisma.dataGroup, dataGroups);
   await seed('Priority groups', prisma.priorityGroup, priorityGroups);
