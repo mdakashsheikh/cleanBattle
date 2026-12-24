@@ -1,44 +1,101 @@
-# cleanBattle
-<h1 align="center">Hi 👋, I'm Akash Sheikh</h1>
-<h3 align="center">A passionate full stack developer from Bangladesh</h3>
+# CleanBattle
 
-<p align="left"> <a href="https://github.com/ryo-ma/github-profile-trophy"><img src="https://github-profile-trophy.vercel.app/?username=mdakashsheikh" alt="mdakashsheikh" /></a> </p>
+Website and admin panel for a cleaning service: water tanks, pipelines, sofas, carpets and whole homes.
 
-- 🔭 I’m currently working on **Clean Battle**
+![Landing page](docs/landing.png)
 
-- 🌱 I’m currently learning **Java, Spring Boot**
+## What it does
 
-- 👯 I’m looking to collaborate on **Clean Battle**
+**Website** (`/` in Bangla, `/en` in English)
 
-- 🤝 I’m looking for help with **Clean Battle**
+- Shows the services and how the work is done.
+- Has a form where visitors ask for a price.
 
-- 📝 I regularly write articles on [https://medium.com/@nmakashsheikh](https://medium.com/@nmakashsheikh)
+**Admin panel** (`/admin`, needs a login)
 
-- 💬 Ask me about **reactjs, nodejs, expressjs, mongodb**
+- **Notifications:** a bell shows every new request from the website.
+- **Dashboard:** customers, follow ups that are due or late, and the next 7 days.
+- **Customer Information:** all customers. Requests from the website are added here.
+- **Manager Panel:** follow up dates, priority and feedback for each customer.
+- **Master Data:** data sources, data groups, types of work, zones and categories. The form on the website uses the active types of work, zones and categories.
 
-- 📫 How to reach me **nmakashsheikh@gmail.com**
+## Built with
 
-- 📄 Know about my experiences [https://drive.google.com/file/d/1H5gl6c9V2BzOcTRPjYaXwoojaZZGCr6n/view](https://drive.google.com/file/d/1H5gl6c9V2BzOcTRPjYaXwoojaZZGCr6n/view)
+| Folder | Tools |
+| --- | --- |
+| [`client`](client) | Next.js, React, TypeScript, Tailwind CSS, PrimeReact |
+| [`server`](server) | NestJS, Prisma, PostgreSQL |
 
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://dev.to/https://dev.to/akash_cse" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/devto.svg" alt="https://dev.to/akash_cse" height="30" width="40" /></a>
-<a href="https://linkedin.com/in/https://www.linkedin.com/in/akash-sheikh-9ba365216/" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="https://www.linkedin.com/in/akash-sheikh-9ba365216/" height="30" width="40" /></a>
-<a href="https://codesandbox.com/https://codesandbox.io/u/mdakashsheikh" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codesandbox.svg" alt="https://codesandbox.io/u/mdakashsheikh" height="30" width="40" /></a>
-<a href="https://hashnode.com/https://hashnode.com/@akash542" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/hashnode.svg" alt="https://hashnode.com/@akash542" height="30" width="40" /></a>
-<a href="https://www.codechef.com/users/https://www.codechef.com/dashboard" target="blank"><img align="center" src="https://cdn.jsdelivr.net/npm/simple-icons@3.1.0/icons/codechef.svg" alt="https://www.codechef.com/dashboard" height="30" width="40" /></a>
-<a href="https://www.hackerrank.com/https://www.hackerrank.com/profile/nmakashsheikh" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/hackerrank.svg" alt="https://www.hackerrank.com/profile/nmakashsheikh" height="30" width="40" /></a>
-<a href="https://codeforces.com/profile/https://codeforces.com/profile/akash_cse" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="https://codeforces.com/profile/akash_cse" height="30" width="40" /></a>
-<a href="https://www.leetcode.com/https://leetcode.com/akash_cse/" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="https://leetcode.com/akash_cse/" height="30" width="40" /></a>
-<a href="https://www.hackerearth.com/https://www.hackerearth.com/@nmakashsheikh" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/hackerearth.svg" alt="https://www.hackerearth.com/@nmakashsheikh" height="30" width="40" /></a>
-</p>
+## Run it on your computer
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://aws.amazon.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" alt="aws" width="40" height="40"/> </a> <a href="https://getbootstrap.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/bootstrap/bootstrap-plain-wordmark.svg" alt="bootstrap" width="40" height="40"/> </a> <a href="https://www.cprogramming.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/c/c-original.svg" alt="c" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://www.docker.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/docker/docker-original-wordmark.svg" alt="docker" width="40" height="40"/> </a> <a href="https://expressjs.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/express/express-original-wordmark.svg" alt="express" width="40" height="40"/> </a> <a href="https://git-scm.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg" alt="git" width="40" height="40"/> </a> <a href="https://heroku.com" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/heroku/heroku-icon.svg" alt="heroku" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://www.java.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg" alt="java" width="40" height="40"/> </a> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/> </a> <a href="https://www.jenkins.io" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/jenkins/jenkins-icon.svg" alt="jenkins" width="40" height="40"/> </a> <a href="https://www.linux.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/linux/linux-original.svg" alt="linux" width="40" height="40"/> </a> <a href="https://www.mongodb.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mongodb/mongodb-original-wordmark.svg" alt="mongodb" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://nodejs.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nodejs/nodejs-original-wordmark.svg" alt="nodejs" width="40" height="40"/> </a> <a href="https://reactjs.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original-wordmark.svg" alt="react" width="40" height="40"/> </a> <a href="https://reactnative.dev/" target="_blank" rel="noreferrer"> <img src="https://reactnative.dev/img/header_logo.svg" alt="reactnative" width="40" height="40"/> </a> <a href="https://redis.io" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/redis/redis-original-wordmark.svg" alt="redis" width="40" height="40"/> </a> <a href="https://spring.io/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/springio/springio-icon.svg" alt="spring" width="40" height="40"/> </a> </p>
+You need [Node.js](https://nodejs.org) 22.12 or newer (24 is a good choice) and [PostgreSQL](https://www.postgresql.org/download/), with PostgreSQL running.
 
-<h3 align="left">Support:</h3>
-<p><a href="https://ko-fi.com/nmakash"> <img align="left" src="https://cdn.ko-fi.com/cdn/kofi3.png?v=3" height="50" width="210" alt="nmakash" /></a></p><br><br>
+### 1. Server
 
-<p><img align="left" src="https://github-readme-stats.vercel.app/api/top-langs?username=mdakashsheikh&show_icons=true&locale=en&layout=compact" alt="mdakashsheikh" /></p>
+```bash
+cd server
+npm install
+cp .env.example .env
+```
 
-<p>&nbsp;<img align="center" src="https://github-readme-stats.vercel.app/api?username=mdakashsheikh&show_icons=true&locale=en" alt="mdakashsheikh" /></p>
+Open `.env` and fill in:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | Your PostgreSQL user and password |
+| `JWT_SECRET` | The output of `openssl rand -hex 32` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin login you want. The password needs at least 10 characters. |
+
+Then create the tables and start the server:
+
+```bash
+npm run db:deploy    # creates the database and its tables
+npm run db:seed      # creates the admin login and adds sample data
+npm run start:dev    # http://localhost:6300
+```
+
+To start without sample data, run `npm run db:admin` instead of `npm run db:seed`.
+
+### 2. Client
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+- Website: http://localhost:3000
+- Admin panel: http://localhost:3000/admin
+
+## Common changes
+
+| To change | Do this |
+| --- | --- |
+| Phone, WhatsApp and email on the website | Edit `client/landing/contact.ts` |
+| Texts on the website | Edit `client/landing/content.ts` |
+| Choices in the website form | Use Master Data in the admin panel |
+| Admin password | Edit `server/.env`, then run `npm run db:admin` in `server` |
+
+## After pulling new code
+
+```bash
+cd server && npm install && npm run db:deploy
+cd ../client && npm install
+```
+
+## If something does not work
+
+| Problem | Fix |
+| --- | --- |
+| `Configuration key "DATABASE_URL" does not exist` | `server/.env` is missing. Copy it from `.env.example`. |
+| "Cannot reach the server" in the browser | Start the server with `npm run start:dev` in `server`. |
+| "Wrong email or password" | Check `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env`, then run `npm run db:admin`. |
+
+More details: [server/README.md](server/README.md) (login, going online, tests) and [client/README.md](client/README.md) (folders, checks).
+
+## Author
+
+Akash Sheikh: [GitHub](https://github.com/mdakashsheikh) · [LinkedIn](https://www.linkedin.com/in/akash-sheikh-9ba365216/) · [Medium](https://medium.com/@nmakashsheikh)
