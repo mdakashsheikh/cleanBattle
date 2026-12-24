@@ -1,0 +1,292 @@
+import 'dotenv/config';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { App } from 'supertest/types.js';
+import { hashPassword } from '../src/auth/password.js';
+import { configureApp } from '../src/configure-app.js';
+import type { PrismaService } from '../src/prisma/prisma.service.js';
+
+const ADMIN = { email: 'e2e@example.com', password: 'e2e-password' };
+
+const MISSING_ID = '00000000-0000-4000-8000-000000000000';
+
+// [path used by post/edit/get/delete, path used by toggle]
+const MASTER_ROUTES = [
+  ['data-source', 'source-data'],
+  ['data-group', 'data-group'],
+  ['priority', 'priority'],
+  ['potential', 'potential'],
+  ['zone', 'zone'],
+  ['category', 'category'],
+  ['type-work', 'type-work'],
+];
+
+describe('CleanBattle API', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  // Keeps the login cookie between requests.
+  let http: () => ReturnType<typeof request.agent>;
+  const anonymous = () => request(app.getHttpServer());
+
+  const find = async (path: string, id: string) => {
+    const { body } = await http().get(`/get-${path}`).expect(200);
+    return body.AllData.find((row: { _id: string }) => row._id === id);
+  };
+
+  beforeAll(async () => {
+    const url = process.env.TEST_DATABASE_URL;
+    if (!url) throw new Error('Set TEST_DATABASE_URL to run the e2e tests');
+    process.env.DATABASE_URL = url;
+    process.env.JWT_SECRET = 'e2e-test-secret-'.repeat(3);
+
+    const { AppModule } = await import('../src/app.module.js');
+    const { PrismaService } = await import('../src/prisma/prisma.service.js');
+    const module = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = module.createNestApplication();
+    configureApp(app);
+    await app.init();
+
+    prisma = app.get(PrismaService);
+    const passwordHash = await hashPassword(ADMIN.password);
+    await prisma.admin.upsert({
+      where: { email: ADMIN.email },
+      create: { email: ADMIN.email, passwordHash },
+      update: { passwordHash },
+    });
+    const agent = request.agent(app.getHttpServer());
+    await agent.post('/auth/login').send(ADMIN).expect(200);
+    http = () => agent;
+  });
+
+  afterAll(async () => {
+    await prisma?.admin.deleteMany({ where: { email: ADMIN.email } });
+    await app?.close();
+  });
+
+  it('GET / responds without a login', () =>
+    anonymous().get('/').expect(200, 'Hello Server'));
+
+  describe('login', () => {
+    it('protects every data route', async () => {
+      for (const path of [...MASTER_ROUTES.map(([p]) => p), 'customer-info']) {
+        await anonymous().get(`/get-${path}`).expect(401);
+        await anonymous().post(`/post-${path}`).send({}).expect(401);
+        await anonymous().delete(`/delete-${path}/${MISSING_ID}`).expect(401);
+      }
+      await anonymous().get('/auth/me').expect(401);
+      await anonymous()
+        .get('/auth/me')
+        .set('Cookie', 'cleanbattle_session=forged')
+        .expect(401);
+    });
+
+    it('returns the admin without the password hash', async () => {
+      const { body } = await http().get('/auth/me').expect(200);
+      expect(body).toEqual({ id: expect.any(String), email: ADMIN.email });
+    });
+
+    it('gives the same answer for a wrong email and a wrong password', async () => {
+      const wrong = [
+        { ...ADMIN, password: 'wrong' },
+        { ...ADMIN, email: 'nobody@example.com' },
+      ];
+      for (const body of wrong) {
+        const res = await anonymous().post('/auth/login').send(body);
+        expect(res.status).toBe(401);
+        expect(res.body.message).toBe('Wrong email or password');
+      }
+    });
+
+    it('sets a safe cookie, longer with remember, and clears it on logout', async () => {
+      const agent = request.agent(app.getHttpServer());
+      const login = (remember: boolean) =>
+        agent
+          .post('/auth/login')
+          .send({ ...ADMIN, email: ' E2E@Example.com ', remember })
+          .expect(200);
+
+      const session = (await login(false)).headers['set-cookie'][0];
+      expect(session).toContain('HttpOnly');
+      expect(session).toContain('SameSite=Lax');
+      expect(session).not.toContain('Max-Age');
+      expect((await login(true)).headers['set-cookie'][0]).toContain(
+        'Max-Age=2592000',
+      );
+
+      await agent.post('/auth/logout').expect(204);
+      await agent.get('/get-zone').expect(401);
+    });
+
+    it('stops guessing after too many tries', async () => {
+      const statuses: number[] = [];
+      for (let i = 0; i < 11; i++) {
+        const res = await anonymous()
+          .post('/auth/login')
+          .send({ ...ADMIN, password: 'wrong' });
+        statuses.push(res.status);
+      }
+      expect(statuses.at(-1)).toBe(429);
+    });
+  });
+
+  describe.each(MASTER_ROUTES)('%s', (path, togglePath) => {
+    it('creates, lists, edits, toggles and deletes', async () => {
+      const { body: created } = await http()
+        .post(`/post-${path}`)
+        .send({ name: 'First', details: 'one' })
+        .expect(200);
+      expect(created).toMatchObject({
+        name: 'First',
+        details: 'one',
+        is_active: '1',
+      });
+      const id = created._id;
+
+      const { body: newer } = await http()
+        .post(`/post-${path}`)
+        .send({ name: 'Second' })
+        .expect(200);
+      const { body: list } = await http().get(`/get-${path}`).expect(200);
+      expect(list.AllData[0]._id).toBe(newer._id);
+
+      await http()
+        .post(`/edit-${path}/${id}`)
+        .send({ name: 'Edited', details: 'two' })
+        .expect(200);
+      expect(await find(path, id)).toMatchObject({
+        name: 'Edited',
+        details: 'two',
+      });
+
+      for (const is_active of ['0', '1']) {
+        await http()
+          .post(`/toggle-${togglePath}/${id}`)
+          .send({ is_active })
+          .expect(200);
+        expect((await find(path, id)).is_active).toBe(is_active);
+      }
+
+      await http().delete(`/delete-${path}/${id}`).expect(200, 'Deleted');
+      await http().delete(`/delete-${path}/${newer._id}`).expect(200);
+      expect(await find(path, id)).toBeUndefined();
+    });
+
+    it('rejects bad input', async () => {
+      await http().post(`/post-${path}`).send({ name: '' }).expect(400);
+      await http().delete(`/delete-${path}/not-a-uuid`).expect(400);
+      await http().delete(`/delete-${path}/${MISSING_ID}`).expect(404);
+    });
+  });
+
+  it('stores basePrice sent as text and returns a number', async () => {
+    const { body } = await http()
+      .post('/post-type-work')
+      .send({ name: 'Sofa', basePrice: '1250.50' })
+      .expect(200);
+    expect((await find('type-work', body._id)).basePrice).toBe(1250.5);
+    await http().delete(`/delete-type-work/${body._id}`).expect(200);
+
+    await http()
+      .post('/post-type-work')
+      .send({ name: 'Sofa', basePrice: 'abc' })
+      .expect(400);
+  });
+
+  it('handles customers and their follow ups', async () => {
+    const customer = {
+      zone: 'North',
+      category: 'Home',
+      name: 'Test Customer',
+      address: [{ id: '1', add: 'Road 1' }],
+      asset: ['Sofa'],
+      phone: '',
+      email: '',
+      whatsapp: '',
+      details: '',
+    };
+    const { body } = await http()
+      .post('/post-customer-info')
+      .send(customer)
+      .expect(200);
+    const id = body._id;
+    expect(await find('customer-info', id)).toMatchObject({
+      ...customer,
+      follows: [],
+      is_active: '1',
+    });
+
+    const follows = [{ id: '9', aid: '1', add1: 'Road 1', priority: 'High' }];
+    await http()
+      .post(`/edit-manager-panel/${id}`)
+      .send({ follows })
+      .expect(200);
+    await http()
+      .post(`/edit-customer-info/${id}`)
+      .send({ ...customer, asset: ['Sofa', 'Carpet'] })
+      .expect(200);
+    await http()
+      .post(`/toggle-customer-info/${id}`)
+      .send({ is_active: '0' })
+      .expect(200);
+    expect(await find('customer-info', id)).toMatchObject({
+      asset: ['Sofa', 'Carpet'],
+      follows,
+      is_active: '0',
+    });
+
+    await http().delete(`/delete-customer-info/${id}`).expect(200, 'Deleted');
+  });
+
+  it('turns a website request into a customer, without a login', async () => {
+    const { body: hidden } = await http()
+      .post('/post-zone')
+      .send({ name: 'E2E hidden zone', details: 'private note' })
+      .expect(200);
+    await http()
+      .post(`/toggle-zone/${hidden._id}`)
+      .send({ is_active: '0' })
+      .expect(200);
+
+    const { body: options } = await anonymous()
+      .get('/quote-request/options')
+      .expect(200);
+    expect(Object.keys(options)).toEqual(['zones', 'categories', 'services']);
+    expect(options.zones).not.toContain('E2E hidden zone');
+    await http().delete(`/delete-zone/${hidden._id}`).expect(200);
+
+    const quote = {
+      name: 'E2E Visitor',
+      phone: '01700000009',
+      zone: 'Other',
+      category: 'Other',
+      service: 'Other',
+      address: 'Road 9',
+      message: 'Call after 5',
+    };
+    const send = (changes: object) =>
+      anonymous()
+        .post('/quote-request')
+        .send({ ...quote, ...changes });
+    await send({ phone: 'abc' }).expect(400);
+    await send({ zone: 'Not a zone' }).expect(400);
+    // Extra fields must not reach the database.
+    await send({ follows: [{ id: '1' }], isActive: false }).expect(204);
+
+    const { body } = await http().get('/get-customer-info').expect(200);
+    const saved = body.AllData.filter(
+      (row: { name: string }) => row.name === quote.name,
+    );
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({
+      phone: quote.phone,
+      details: 'Website request: Other. Call after 5',
+      address: [{ add: 'Road 9' }],
+      follows: [],
+      is_active: '1',
+    });
+    await http().delete(`/delete-customer-info/${saved[0]._id}`).expect(200);
+  });
+});

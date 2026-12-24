@@ -1,0 +1,26 @@
+/* Later layers win: Tailwind utilities can override PrimeReact and the layout styles. */
+@layer theme, base, primereact, components, utilities;
+
+@import 'tailwindcss';
+
+@theme inline {
+    /* Same width at which the sidebar turns into an overlay. */
+    --breakpoint-lg: 62rem;
+
+    --font-sans: var(--font-family);
+    --color-primary: var(--primary-color);
+
+    /* From the logo. Used on the landing page. */
+    --color-navy: #2b3990;
+    --color-ink: #141b4d;
+    --color-sky: #00aeef;
+    --color-mist: #eef8fd;
+
+    --animate-water-flow: water-flow 1.4s linear infinite;
+
+    @keyframes water-flow {
+        to {
+            stroke-dashoffset: -38;
+        }
+    }
+}

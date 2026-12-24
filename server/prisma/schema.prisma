@@ -1,0 +1,111 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model DataSource {
+  id       String   @id @default(uuid()) @db.Uuid
+  name     String
+  details  String?
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("data_sources")
+}
+
+model DataGroup {
+  id       String   @id @default(uuid()) @db.Uuid
+  name     String
+  details  String?
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("data_groups")
+}
+
+model PriorityGroup {
+  id       String   @id @default(uuid()) @db.Uuid
+  name     String
+  details  String?
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("priority_groups")
+}
+
+model PotentialCustomer {
+  id       String   @id @default(uuid()) @db.Uuid
+  name     String
+  details  String?
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("potential_customers")
+}
+
+model Zone {
+  id       String   @id @default(uuid()) @db.Uuid
+  name     String
+  details  String?
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("zones")
+}
+
+model Category {
+  id       String   @id @default(uuid()) @db.Uuid
+  name     String
+  details  String?
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("categories")
+}
+
+model TypeOfWork {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  basePrice Decimal? @map("base_price") @db.Decimal(12, 2)
+  details   String?
+  isActive  Boolean  @default(true) @map("is_active")
+  date      DateTime @default(now())
+
+  @@map("types_of_work")
+}
+
+model CustomerInfo {
+  id       String   @id @default(uuid()) @db.Uuid
+  // Zone and category are stored by name, as the client sends them.
+  zone     String?
+  category String?
+  name     String?
+  /// [{ id, add }]
+  address  Json     @default("[]")
+  asset    String[] @default([])
+  phone    String?
+  email    String?
+  whatsapp String?
+  details  String?
+  /// [{ id, aid, add1, priority, potential, followDate, ptime, feedback }]
+  follows  Json     @default("[]")
+  isActive Boolean  @default(true) @map("is_active")
+  date     DateTime @default(now())
+
+  @@map("customer_infos")
+}
+
+model Admin {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Always lower case.
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("admins")
+}
