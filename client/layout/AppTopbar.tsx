@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { classNames } from 'primereact/utils';
 import React, { forwardRef, useContext, useImperativeHandle, useRef } from 'react';
 import type { AppTopbarRef } from '@/types/layout';
+import FollowUpCalendar from './FollowUpCalendar';
 import NotificationBell from './NotificationBell';
 import ProfileMenu from './ProfileMenu';
 import { LayoutContext } from './context/layoutcontext';
@@ -37,10 +38,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((_props, ref) => {
             </button>
 
             <div ref={topbarmenuRef} className={classNames('layout-topbar-menu', { 'layout-topbar-menu-mobile-active': layoutState.profileSidebarVisible })}>
-                <button type="button" className="p-link layout-topbar-button">
-                    <i className="pi pi-calendar"></i>
-                    <span>Calendar</span>
-                </button>
+                <FollowUpCalendar />
                 <ProfileMenu />
             </div>
         </div>
