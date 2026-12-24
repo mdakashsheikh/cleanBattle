@@ -23,17 +23,17 @@ Website and admin panel for a cleaning service: water tanks, pipelines, sofas, c
 
 | Folder | Tools |
 | --- | --- |
-| [`client`](client) | Next.js, React, TypeScript, Tailwind CSS, PrimeReact |
-| [`server`](server) | NestJS, Prisma, PostgreSQL |
+| [`frontend`](frontend) | Next.js, React, TypeScript, Tailwind CSS, PrimeReact |
+| [`backend`](backend) | NestJS, Prisma, PostgreSQL |
 
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 22.12 or newer (24 is a good choice) and [PostgreSQL](https://www.postgresql.org/download/), with PostgreSQL running.
 
-### 1. Server
+### 1. Backend
 
 ```bash
-cd server
+cd backend
 npm install
 cp .env.example .env
 ```
@@ -56,12 +56,12 @@ npm run start:dev    # http://localhost:6300
 
 To start without sample data, run `npm run db:admin` instead of `npm run db:seed`.
 
-### 2. Client
+### 2. Frontend
 
 In a second terminal:
 
 ```bash
-cd client
+cd frontend
 npm install
 cp .env.example .env.local
 npm run dev
@@ -74,27 +74,27 @@ npm run dev
 
 | To change | Do this |
 | --- | --- |
-| Phone, WhatsApp and email on the website | Edit `client/landing/contact.ts` |
-| Texts on the website | Edit `client/landing/content.ts` |
+| Phone, WhatsApp and email on the website | Edit `frontend/landing/contact.ts` |
+| Texts on the website | Edit `frontend/landing/content.ts` |
 | Choices in the website form | Use Master Data in the admin panel |
 | Admin name, email and password | Open the profile page in the admin panel |
 
 ## After pulling new code
 
 ```bash
-cd server && npm install && npm run db:deploy
-cd ../client && npm install
+cd backend && npm install && npm run db:deploy
+cd ../frontend && npm install
 ```
 
 ## If something does not work
 
 | Problem | Fix |
 | --- | --- |
-| `Configuration key "DATABASE_URL" does not exist` | `server/.env` is missing. Copy it from `.env.example`. |
-| "Cannot reach the server" in the browser | Start the server with `npm run start:dev` in `server`. |
-| Forgot the admin password | Put your login email and a new password in `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env`, then run `npm run db:admin` in `server`. |
+| `Configuration key "DATABASE_URL" does not exist` | `backend/.env` is missing. Copy it from `.env.example`. |
+| "Cannot reach the server" in the browser | Start the server with `npm run start:dev` in `backend`. |
+| Forgot the admin password | Put your login email and a new password in `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run db:admin` in `backend`. |
 
-More details: [server/README.md](server/README.md) (login, going online, tests) and [client/README.md](client/README.md) (folders, checks).
+More details: [backend/README.md](backend/README.md) (login, going online, tests) and [frontend/README.md](frontend/README.md) (folders, checks).
 
 ## Author
 

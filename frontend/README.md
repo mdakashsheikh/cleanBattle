@@ -1,4 +1,4 @@
-# CleanBattle client
+# CleanBattle frontend
 
 Next.js (App Router), TypeScript, Tailwind CSS and PrimeReact.
 
@@ -13,7 +13,7 @@ npm run dev
 - http://localhost:3000: landing page in Bangla, `/en` in English
 - http://localhost:3000/admin: admin panel, needs a login
 
-The API in `../server` has to be running too.
+The API in `../backend` has to be running too.
 
 ## Folders
 
