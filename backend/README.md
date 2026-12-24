@@ -26,7 +26,7 @@ Forgot the password? Put the login email and a new password in `.env` and run
 `npm run db:admin`. With an email that does not exist yet, it adds a new admin.
 
 When it goes online, set `NODE_ENV=production` (the login cookie then needs
-HTTPS) and serve the client and the API from the same domain, such as
+HTTPS) and serve the frontend and the API from the same domain, such as
 `app.example.com` and `api.example.com`.
 
 ## Website requests and notifications

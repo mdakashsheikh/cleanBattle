@@ -1,5 +1,5 @@
 {
-    "name": "cleanbattle-client",
+    "name": "cleanbattle-frontend",
     "version": "9.1.1",
     "private": true,
     "scripts": {
