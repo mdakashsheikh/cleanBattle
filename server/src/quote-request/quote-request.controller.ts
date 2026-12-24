@@ -22,8 +22,9 @@ export class QuoteRequestController {
     return this.quoteRequestService.getOptions();
   }
 
+  // Counted per IP address. Many mobile users share one, so keep this generous.
   @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: 5, ttl: 10 * 60_000 } })
+  @Throttle({ default: { limit: 30, ttl: 10 * 60_000 } })
   @Post()
   @HttpCode(204)
   create(@Body() dto: QuoteRequestDto) {

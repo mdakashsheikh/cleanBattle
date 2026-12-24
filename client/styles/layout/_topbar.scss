@@ -66,6 +66,10 @@
         margin-left: 2rem;
     }
 
+    .layout-topbar-bell {
+        margin-left: auto;
+    }
+
     .layout-topbar-menu-button {
         display: none;
 
@@ -75,7 +79,7 @@
     }
 
     .layout-topbar-menu {
-        margin: 0 0 0 auto;
+        margin: 0;
         padding: 0;
         list-style: none;
         display: flex;
@@ -98,6 +102,12 @@
         .layout-menu-button {
             margin-left: 0;
             order: 1;
+        }
+
+        // Stays next to the menu button, so the unread count is visible on phones.
+        .layout-topbar-bell {
+            order: 3;
+            margin-left: 0;
         }
 
         .layout-topbar-menu-button {

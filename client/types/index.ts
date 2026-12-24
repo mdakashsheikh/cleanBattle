@@ -81,3 +81,19 @@ export interface QuoteRequest {
     address: string;
     message: string;
 }
+
+/** A visitor sent the form on the landing page. */
+export interface QuoteNotification {
+    id: string;
+    service: string;
+    readAt: string | null;
+    createdAt: string;
+    customer: { name: string; phone: string; zone: string };
+}
+
+export interface NotificationList {
+    /** Newest first. */
+    items: QuoteNotification[];
+    /** Counts every unread notification, also those not in `items`. */
+    unread: number;
+}

@@ -32,7 +32,7 @@ export class QuoteRequestService {
     };
   }
 
-  /** Saves the request as a customer, so it shows up in the admin panel. */
+  /** Saves the request as a customer and notifies the admin. */
   async create(dto: QuoteRequestDto) {
     const { zones, categories, services } = await this.getOptions();
     const isListed = (value: string, names: string[]) =>
@@ -55,6 +55,7 @@ export class QuoteRequestService {
         category: dto.category,
         address: [{ id: randomUUID(), add: dto.address?.trim() ?? '' }],
         details: `Website request: ${dto.service}${message ? `. ${message}` : ''}`,
+        notifications: { create: { service: dto.service } },
       },
     });
   }

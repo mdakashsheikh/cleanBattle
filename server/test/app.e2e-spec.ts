@@ -76,6 +76,7 @@ describe('CleanBattle API', () => {
         await anonymous().post(`/post-${path}`).send({}).expect(401);
         await anonymous().delete(`/delete-${path}/${MISSING_ID}`).expect(401);
       }
+      await anonymous().get('/notifications').expect(401);
       await anonymous().get('/auth/me').expect(401);
       await anonymous()
         .get('/auth/me')
@@ -287,6 +288,49 @@ describe('CleanBattle API', () => {
       follows: [],
       is_active: '1',
     });
+
+    // The admin is notified, and can mark it as read.
+    const mine = async () => {
+      const res = await http().get('/notifications').expect(200);
+      return {
+        unread: res.body.unread as number,
+        item: res.body.items.find(
+          (item: { customer: { name: string } }) =>
+            item.customer.name === quote.name,
+        ),
+      };
+    };
+    const before = await mine();
+    expect(before.item).toMatchObject({
+      service: 'Other',
+      readAt: null,
+      customer: { name: quote.name, phone: quote.phone, zone: 'Other' },
+    });
+
+    const markAll = (until: unknown) =>
+      http().post('/notifications/read-all').send({ until });
+    await markAll('not a date').expect(400);
+    const justBefore = new Date(Date.parse(before.item.createdAt) - 1);
+    await markAll(justBefore.toISOString()).expect(204);
+    expect((await mine()).item.readAt).toBeNull();
+
+    await http().post(`/notifications/${before.item.id}/read`).expect(204);
+    const after = await mine();
+    expect(after.item.readAt).not.toBeNull();
+    expect(after.unread).toBe(0);
+
     await http().delete(`/delete-customer-info/${saved[0]._id}`).expect(200);
+    expect((await mine()).item).toBeUndefined();
+  });
+
+  // Last, because it uses up the limit for the other tests.
+  it('accepts many website requests, but not endless ones', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 31; i++) {
+      const res = await anonymous().post('/quote-request').send({});
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(0, 20)).not.toContain(429);
+    expect(statuses.at(-1)).toBe(429);
   });
 });
