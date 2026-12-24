@@ -11,6 +11,7 @@ import { ZoneModule } from './master-data/zone/zone.module.js';
 import { CategoryModule } from './master-data/category/category.module.js';
 import { TypeOfWorkModule } from './master-data/type-of-work/type-of-work.module.js';
 import { CustomerInfoModule } from './customer-info/customer-info.module.js';
+import { NotificationModule } from './notification/notification.module.js';
 import { QuoteRequestModule } from './quote-request/quote-request.module.js';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     TypeOfWorkModule,
     CustomerInfoModule,
     QuoteRequestModule,
+    NotificationModule,
   ],
   controllers: [AppController],
   providers: [

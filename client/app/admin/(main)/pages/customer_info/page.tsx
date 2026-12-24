@@ -1,4 +1,6 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
+import { FilterMatchMode } from 'primereact/api';
 import { Button } from 'primereact/button';
 import { Column } from 'primereact/column';
 import { DataTable } from 'primereact/datatable';
@@ -6,7 +8,7 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { Toast } from 'primereact/toast';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import AddressList from '@/components/AddressList';
 import DialogFooter from '@/components/DialogFooter';
 import FormField from '@/components/FormField';
@@ -47,7 +49,7 @@ const toForm = ({ zone, category, name, address, asset, phone, email, whatsapp, 
     details: details ?? ''
 });
 
-const CustomerInfoPage = () => {
+const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
     const { toast, notifySuccess, notifyError } = useNotify();
     const [customers, setCustomers] = useState<CustomerInfo[] | null>(null);
     const [zones, setZones] = useState<string[]>([]);
@@ -56,7 +58,9 @@ const CustomerInfoPage = () => {
     const [form, setForm] = useState(createEmptyForm);
     const [formVisible, setFormVisible] = useState(false);
     const [submitted, setSubmitted] = useState(false);
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState(initialSearch);
+    // The table ignores the first value of its `globalFilter` prop, but not of `filters`.
+    const filters = useMemo(() => ({ global: { value: search, matchMode: FilterMatchMode.CONTAINS } }), [search]);
 
     const load = useCallback(() => customerInfoService.list().then(setCustomers).catch(notifyError), [notifyError]);
 
@@ -133,11 +137,11 @@ const CustomerInfoPage = () => {
                 <DataTable
                     {...tableProps}
                     value={customers}
-                    globalFilter={search}
+                    filters={filters}
                     globalFilterFields={['name', 'phone', 'email', 'zone', 'category', 'details']}
                     currentPageReportTemplate="Showing {first} to {last} Out of {totalRecords} Customers"
                     emptyMessage="Customer Information is Empty."
-                    header={<TableHeader onSearch={setSearch} addLabel="Add Information" onAdd={() => openForm()} />}
+                    header={<TableHeader search={initialSearch} onSearch={setSearch} addLabel="Add Information" onAdd={() => openForm()} />}
                 >
                     <Column field="name" header="Name" sortable />
                     <Column field="phone" header="Phone" />
@@ -190,4 +194,16 @@ const CustomerInfoPage = () => {
     );
 };
 
-export default CustomerInfoPage;
+/** A notification links here with `?search=`. The key reloads the list for each new search. */
+const CustomerInfoFromUrl = () => {
+    const search = useSearchParams().get('search') ?? '';
+    return <CustomerInfoTable key={search} initialSearch={search} />;
+};
+
+export default function CustomerInfoPage() {
+    return (
+        <Suspense fallback={<TableSkeleton />}>
+            <CustomerInfoFromUrl />
+        </Suspense>
+    );
+}

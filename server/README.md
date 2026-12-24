@@ -25,6 +25,12 @@ When it goes online, set `NODE_ENV=production` (the login cookie then needs
 HTTPS) and serve the client and the API from the same domain, such as
 `app.example.com` and `api.example.com`.
 
+## Website requests and notifications
+
+`POST /quote-request` is public. It saves the visitor as a customer and creates
+a notification. The admin panel asks `GET /notifications` for new ones every
+15 seconds.
+
 ## Tests
 
 The tests write to the database, so give them their own one:
