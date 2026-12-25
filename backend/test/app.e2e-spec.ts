@@ -5,6 +5,10 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { hashPassword } from '../src/auth/password.js';
 import { configureApp } from '../src/configure-app.js';
+import {
+  getBusinessDay,
+  getDayRange,
+} from '../src/notification/business-day.js';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
 
 const ADMIN = { email: 'e2e@example.com', password: 'e2e-password' };
@@ -258,6 +262,12 @@ describe('CleanBattle API', () => {
       email: '',
       whatsapp: '',
       details: '',
+      source: 'On call',
+      quotedPrice: 4000.5,
+      building: '7(45)',
+      tank: '1+1',
+      leadStatus: 'Booked',
+      contactDates: '21/1/2023',
     };
     const { body } = await http()
       .post('/post-customer-info')
@@ -275,6 +285,12 @@ describe('CleanBattle API', () => {
       .post(`/edit-manager-panel/${id}`)
       .send({ follows })
       .expect(200);
+    expect((await find('customer-info', id)).leadStatus).toBe('Booked');
+    await http()
+      .post(`/edit-manager-panel/${id}`)
+      .send({ follows, leadStatus: 'No answer' })
+      .expect(200);
+    expect((await find('customer-info', id)).leadStatus).toBe('No answer');
     await http()
       .post(`/edit-customer-info/${id}`)
       .send({ ...customer, asset: ['Sofa', 'Carpet'] })
@@ -290,6 +306,221 @@ describe('CleanBattle API', () => {
     });
 
     await http().delete(`/delete-customer-info/${id}`).expect(200, 'Deleted');
+  });
+
+  it('keeps payments, and the cash that is still with a worker', async () => {
+    await anonymous().get('/payments').expect(401);
+
+    const { body: customer } = await http()
+      .post('/post-customer-info')
+      .send({ zone: 'North', category: 'Home', name: 'E2E Payer' })
+      .expect(200);
+    const base = {
+      customerId: customer._id,
+      amount: '1500.50',
+      paidAt: '2026-01-05T06:00:00.000Z',
+    };
+    const add = (data: object) =>
+      http()
+        .post('/payments')
+        .send({ ...base, ...data });
+
+    const transactionId = `e2e${Date.now()}`;
+    const { body: bkash } = await add({
+      method: 'bkash',
+      transactionId: ` ${transactionId} `,
+      service: ' Sofa Cleaning ',
+      receivedBy: 'Nobody',
+    }).expect(201);
+    expect(bkash).toMatchObject({
+      amount: 1500.5,
+      transactionId: transactionId.toUpperCase(),
+      service: 'Sofa Cleaning',
+      invoiceNo: expect.any(Number),
+      receivedBy: null,
+      customer: { name: 'E2E Payer' },
+    });
+    await add({ method: 'bkash', transactionId }).expect(409);
+
+    await add({ method: 'cash', receivedBy: ' ' }).expect(400);
+    await add({ method: 'paypal' }).expect(400);
+    await add({ method: 'bkash', amount: 0 }).expect(400);
+    await add({ method: 'bkash', amount: '1.234' }).expect(400);
+    await add({ method: 'bkash', customerId: MISSING_ID }).expect(404);
+
+    const { body: cash } = await add({
+      method: 'cash',
+      receivedBy: 'Jamal',
+    }).expect(201);
+    expect(cash).toMatchObject({ receivedBy: 'Jamal', handedOverAt: null });
+    expect(cash.invoiceNo).toBeGreaterThan(bkash.invoiceNo);
+
+    const handover = (id: string, handedOver: boolean) =>
+      http().patch(`/payments/${id}/handover`).send({ handedOver });
+    const { body: handed } = await handover(cash.id, true).expect(200);
+    expect(handed.handedOverAt).toEqual(expect.any(String));
+    await handover(bkash.id, true).expect(404);
+
+    // No longer cash, so there is no worker and no handover.
+    const { body: changed } = await http()
+      .patch(`/payments/${cash.id}`)
+      .send({ ...base, method: 'nagad' })
+      .expect(200);
+    expect(changed).toMatchObject({ receivedBy: null, handedOverAt: null });
+
+    await http().delete(`/delete-customer-info/${customer._id}`).expect(409);
+    for (const { id } of [bkash, cash]) {
+      await http().delete(`/payments/${id}`).expect(204);
+    }
+    await http().delete(`/delete-customer-info/${customer._id}`).expect(200);
+  });
+
+  it('starts a new day at midnight in Bangladesh', () => {
+    expect(getBusinessDay(new Date('2026-12-25T17:59:59Z'))).toBe('2026-12-25');
+    expect(getBusinessDay(new Date('2026-12-25T18:00:00Z'))).toBe('2026-12-26');
+  });
+
+  it('notifies about the follow ups of today', async () => {
+    const day = getBusinessDay();
+    const midnight = Date.parse(getDayRange(day).start);
+    const DAY = 24 * 60 * 60 * 1000;
+    const add = async (name: string, time: number) => {
+      const { body } = await http()
+        .post('/post-customer-info')
+        .send({ zone: 'North', category: 'Home', name })
+        .expect(200);
+      await setDate(body._id, time);
+      return body._id as string;
+    };
+    const setDate = (id: string, time: number) =>
+      http()
+        .post(`/edit-manager-panel/${id}`)
+        .send({
+          follows: [{ id: '1', followDate: new Date(time).toISOString() }],
+        })
+        .expect(200);
+    const ids = [
+      await add('E2E today', midnight),
+      await add('E2E late today', midnight + DAY - 1),
+      await add('E2E yesterday', midnight - DAY),
+      await add('E2E tomorrow', midnight + DAY),
+    ];
+    const mine = async () => {
+      const { body } = await http().get('/notifications').expect(200);
+      expect(body.day).toBe(day);
+      return body.followUps
+        .filter((item: { customerId: string }) => ids.includes(item.customerId))
+        .map((item: { name: string; isRead: boolean }) => [
+          item.name,
+          item.isRead,
+        ]);
+    };
+    const read = (data: object) =>
+      http().post('/notifications/follow-ups/read').send(data);
+
+    expect(await mine()).toEqual([
+      ['E2E late today', false],
+      ['E2E today', false],
+    ]);
+    await read({ day, customerId: ids[0] }).expect(204);
+    await read({ day, customerId: ids[0] }).expect(204);
+    expect(await mine()).toEqual([
+      ['E2E late today', false],
+      ['E2E today', true],
+    ]);
+    await read({ day }).expect(204);
+    expect((await mine())[0]).toEqual(['E2E late today', true]);
+    await read({ day: 'today' }).expect(400);
+
+    // A new date takes it off the list.
+    await setDate(ids[0], midnight + 180 * DAY);
+    expect(await mine()).toHaveLength(1);
+    for (const id of ids) {
+      await http().delete(`/delete-customer-info/${id}`).expect(200);
+    }
+  });
+
+  it('keeps teams, and where they work each day', async () => {
+    await anonymous().get('/teams').expect(401);
+    await anonymous().get('/jobs?date=2026-01-05').expect(401);
+
+    const name = `E2E team ${Date.now()}`;
+    const members = [{ id: '1', name: ' Jamal ', phone: '01700000000' }];
+    const { body: team } = await http()
+      .post('/teams')
+      .send({ name: ` ${name} `, members, isActive: true })
+      .expect(201);
+    expect(team).toMatchObject({
+      name,
+      members: [{ id: '1', name: 'Jamal', phone: '01700000000' }],
+    });
+    await http().post('/teams').send({ name, members: [] }).expect(409);
+    await http().post('/teams').send({ name: ' ', members: [] }).expect(400);
+    await http()
+      .post('/teams')
+      .send({ name: 'x', members: [{ id: '1', name: '' }] })
+      .expect(400);
+    await http()
+      .post('/teams')
+      .send({ name: 'x', members: Array(5).fill(members[0]) })
+      .expect(400);
+
+    const { body: customer } = await http()
+      .post('/post-customer-info')
+      .send({ zone: 'North', category: 'Home', name: 'E2E Job' })
+      .expect(200);
+    const job = {
+      teamId: team.id,
+      customerId: customer._id,
+      workDate: '2026-01-05',
+      startTime: '09:30',
+      address: 'Road 1',
+      service: 'Sofa Cleaning',
+    };
+    const { body: saved } = await http().post('/jobs').send(job).expect(201);
+    expect(saved).toMatchObject({
+      ...job,
+      status: 'planned',
+      customer: { name: 'E2E Job' },
+    });
+    for (const bad of [
+      { workDate: '2026-02-31' },
+      { workDate: '5/1/2026' },
+      { startTime: '25:00' },
+      { status: 'lost' },
+    ]) {
+      await http()
+        .post('/jobs')
+        .send({ ...job, ...bad })
+        .expect(400);
+    }
+    await http()
+      .post('/jobs')
+      .send({ ...job, teamId: MISSING_ID })
+      .expect(404);
+
+    const onDay = async (date: string) =>
+      (await http().get(`/jobs?date=${date}`).expect(200)).body.filter(
+        (row: { id: string }) => row.id === saved.id,
+      );
+    expect(await onDay('2026-01-05')).toHaveLength(1);
+    expect(await onDay('2026-01-04')).toHaveLength(0);
+    await http().get('/jobs?date=today').expect(400);
+
+    await http()
+      .patch(`/jobs/${saved.id}`)
+      .send({ ...job, workDate: '2026-01-06', status: 'done' })
+      .expect(200);
+    expect((await onDay('2026-01-06'))[0].status).toBe('done');
+
+    await http().delete(`/delete-customer-info/${customer._id}`).expect(409);
+    await http().delete(`/jobs/${saved.id}`).expect(204);
+    await http().delete(`/delete-customer-info/${customer._id}`).expect(200);
+    await http()
+      .patch(`/teams/${team.id}`)
+      .send({ name, members: [], isActive: false })
+      .expect(200);
+    await prisma.team.delete({ where: { id: team.id } });
   });
 
   it('turns a website request into a customer, without a login', async () => {

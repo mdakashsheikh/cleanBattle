@@ -10,7 +10,8 @@ const TONES = {
 
 interface StatTileProps {
     label: string;
-    value: number;
+    /** Money comes as text. */
+    value: number | string;
     note: string;
     icon: string;
     tone: keyof typeof TONES;
@@ -24,8 +25,8 @@ const StatTile = ({ label, value, note, icon, tone, href }: StatTileProps) => (
         </span>
         <span className="min-w-0">
             <span className="block text-sm font-medium text-gray-600">{label}</span>
-            <span className="block text-3xl font-semibold text-gray-900">{value}</span>
-            <span className="block text-sm text-gray-500">{note}</span>
+            <span className={`block font-semibold wrap-anywhere text-gray-900 ${typeof value === 'string' ? 'text-2xl' : 'text-3xl'}`}>{value}</span>
+            <span className="block text-sm wrap-anywhere text-gray-500">{note}</span>
         </span>
     </Link>
 );

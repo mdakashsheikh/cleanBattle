@@ -1,18 +1,25 @@
-import { ArgumentsHost, Catch, NotFoundException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ConflictException,
+  type HttpException,
+  NotFoundException,
+} from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '../generated/prisma/client.js';
 
-const RECORD_NOT_FOUND = 'P2025';
+/** Prisma error codes that the admin can do something about. */
+const RESPONSES: Record<string, () => HttpException> = {
+  P2002: () => new ConflictException('This is already saved'),
+  P2003: () =>
+    new ConflictException('Other records use this, so it cannot be deleted'),
+  P2025: () => new NotFoundException('Record not found'),
+};
 
-/** Turns Prisma's "record not found" into a 404; anything else stays a 500. */
+/** Turns known Prisma errors into a 404 or 409; anything else stays a 500. */
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaExceptionFilter extends BaseExceptionFilter {
   catch(error: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
-    super.catch(
-      error.code === RECORD_NOT_FOUND
-        ? new NotFoundException('Record not found')
-        : error,
-      host,
-    );
+    super.catch(RESPONSES[error.code]?.() ?? error, host);
   }
 }

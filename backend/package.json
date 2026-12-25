@@ -18,6 +18,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:admin": "tsx prisma/admin.ts",
     "db:seed": "prisma db seed",
+    "db:import-leads": "tsx prisma/import-leads.ts",
+    "db:schedule-follow-ups": "tsx prisma/schedule-follow-ups.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {

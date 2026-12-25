@@ -23,6 +23,16 @@ const AppMenu = () => {
                     label: 'Manager Panel',
                     icon: 'pi pi-fw pi-pencil',
                     to: '/admin/pages/manager_panel'
+                },
+                {
+                    label: 'Team Work',
+                    icon: 'pi pi-fw pi-users',
+                    to: '/admin/pages/team_work'
+                },
+                {
+                    label: 'Payments',
+                    icon: 'pi pi-fw pi-wallet',
+                    to: '/admin/pages/payments'
                 }
             ]
         },
