@@ -507,14 +507,35 @@ describe('CleanBattle API', () => {
     expect(await onDay('2026-01-04')).toHaveLength(0);
     await http().get('/jobs?date=today').expect(400);
 
+    const lastWorkDate = async () =>
+      (await http().get('/get-customer-info').expect(200)).body.AllData.find(
+        (row: { _id: string }) => row._id === customer._id,
+      ).lastWorkDate;
+    expect(await lastWorkDate()).toBeNull();
     await http()
       .patch(`/jobs/${saved.id}`)
       .send({ ...job, workDate: '2026-01-06', status: 'done' })
       .expect(200);
+    expect(await lastWorkDate()).toBe('2026-01-06');
+
+    // Older work and work that is not done do not change it.
+    for (const other of [
+      { workDate: '2026-01-02', status: 'done' },
+      { workDate: '2026-01-09', status: 'planned' },
+      { workDate: '2026-01-10', status: 'cancelled' },
+    ]) {
+      const { body } = await http()
+        .post('/jobs')
+        .send({ ...job, ...other })
+        .expect(201);
+      expect(await lastWorkDate()).toBe('2026-01-06');
+      await http().delete(`/jobs/${body.id}`).expect(204);
+    }
     expect((await onDay('2026-01-06'))[0].status).toBe('done');
 
     await http().delete(`/delete-customer-info/${customer._id}`).expect(409);
     await http().delete(`/jobs/${saved.id}`).expect(204);
+    expect(await lastWorkDate()).toBeNull();
     await http().delete(`/delete-customer-info/${customer._id}`).expect(200);
     await http()
       .patch(`/teams/${team.id}`)
