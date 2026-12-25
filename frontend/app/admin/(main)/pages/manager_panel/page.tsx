@@ -1,4 +1,6 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
+import { FilterMatchMode } from 'primereact/api';
 import { Button } from 'primereact/button';
 import { Calendar } from 'primereact/calendar';
 import { Column } from 'primereact/column';
@@ -7,11 +9,16 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import AddressList from '@/components/AddressList';
+import ContactCell from '@/components/ContactCell';
+import CustomerDetails from '@/components/CustomerDetails';
 import DialogFooter from '@/components/DialogFooter';
 import FormField from '@/components/FormField';
-import TableHeader from '@/components/TableHeader';
+import ColorDropdown from '@/components/managerPanel/ColorDropdown';
+import CustomerFilters, { matchesFilters, type Filters } from '@/components/managerPanel/CustomerFilters';
+import FollowUpCell from '@/components/managerPanel/FollowUpCell';
+import { getRowColor } from '@/components/managerPanel/rowColors';
 import TableSkeleton from '@/components/TableSkeleton';
 import { tableProps } from '@/components/tableProps';
 import { useNotify } from '@/hooks/useNotify';
@@ -19,18 +26,24 @@ import { customerInfoService } from '@/services/customerInfo';
 import { masterDataServices } from '@/services/masterData';
 import type { CustomerInfo, FollowUp } from '@/types';
 import { createId } from '@/utils/createId';
+import { FEEDBACKS, LEAD_STATUSES } from '@/utils/customerOptions';
 import { getActiveNames } from '@/utils/getActiveNames';
 
 const toDate = (value: FollowUp['followDate']) => (value ? new Date(value) : null);
 
-const ManagerPanelPage = () => {
+const ManagerPanel = ({ initialFilters }: { initialFilters: Filters }) => {
     const { toast, notifySuccess, notifyError } = useNotify();
     const [customers, setCustomers] = useState<CustomerInfo[] | null>(null);
     const [priorities, setPriorities] = useState<string[]>([]);
     const [potentials, setPotentials] = useState<string[]>([]);
     const [selected, setSelected] = useState<CustomerInfo | null>(null);
     const [follow, setFollow] = useState<FollowUp>({});
-    const [search, setSearch] = useState('');
+    const [leadStatus, setLeadStatus] = useState('');
+    const [filters, setFilters] = useState(initialFilters);
+    // The table ignores the first value of its `globalFilter` prop, but not of `filters`.
+    const tableFilters = useMemo(() => ({ global: { value: filters.search, matchMode: FilterMatchMode.CONTAINS } }), [filters.search]);
+
+    const visible = useMemo(() => customers?.filter((customer) => matchesFilters(customer, filters)), [customers, filters]);
 
     const load = useCallback(
         () =>
@@ -54,6 +67,7 @@ const ManagerPanelPage = () => {
     const openForm = (customer: CustomerInfo) => {
         setSelected(customer);
         setFollow(customer.follows[0] ?? {});
+        setLeadStatus(customer.leadStatus ?? '');
     };
 
     const closeForm = () => setSelected(null);
@@ -70,7 +84,7 @@ const ManagerPanelPage = () => {
 
         try {
             // A customer has one follow up; saving replaces the previous one.
-            await customerInfoService.updateFollows(selected._id, [{ ...follow, id: follow.id ?? createId() }]);
+            await customerInfoService.updateFollows(selected._id, [{ ...follow, id: follow.id ?? createId() }], leadStatus);
             closeForm();
             notifySuccess('Follow is Updated');
             await load();
@@ -89,21 +103,29 @@ const ManagerPanelPage = () => {
             {customers ? (
                 <DataTable
                     {...tableProps}
-                    value={customers}
-                    globalFilter={search}
+                    value={visible}
+                    rowClassName={getRowColor}
+                    filters={tableFilters}
                     globalFilterFields={['name', 'phone', 'email', 'zone', 'category', 'details']}
                     currentPageReportTemplate="Showing {first} to {last} Out of {totalRecords} Customers"
-                    emptyMessage="Manager Panel is Empty."
-                    header={<TableHeader onSearch={setSearch} />}
+                    emptyMessage={customers.length ? 'No customers match your search.' : 'Manager Panel is Empty.'}
+                    header={<CustomerFilters customers={customers} filters={filters} onChange={setFilters} />}
                 >
-                    <Column field="name" header="Name" sortable />
-                    <Column field="phone" header="Phone" />
-                    <Column field="email" header="Email" />
-                    <Column header="Address" body={(customer: CustomerInfo) => <AddressList addresses={customer.address} />} />
-                    <Column field="zone" header="Zone" />
-                    <Column field="category" header="Category" />
-                    <Column field="details" header="Details" />
-                    <Column header="Action" body={(customer: CustomerInfo) => <Button icon="pi pi-pencil" severity="success" rounded aria-label="Edit" onClick={() => openForm(customer)} />} />
+                    <Column field="name" header="Name" sortable bodyClassName="min-w-28 wrap-anywhere font-semibold text-gray-900" />
+                    <Column header="Contact" body={(customer: CustomerInfo) => <ContactCell customer={customer} />} />
+                    <Column header="Address" bodyClassName="min-w-36 wrap-anywhere" body={(customer: CustomerInfo) => <AddressList addresses={customer.address} />} />
+                    <Column
+                        header="Zone"
+                        body={({ zone, category }: CustomerInfo) => (
+                            <>
+                                <div>{zone}</div>
+                                <div className="text-sm">{category}</div>
+                            </>
+                        )}
+                    />
+                    <Column field="follows.0.followDate" header="Follow Up" headerClassName="whitespace-nowrap" sortable body={(customer: CustomerInfo) => <FollowUpCell follow={customer.follows[0]} />} />
+                    <Column field="details" header="Details" bodyClassName="min-w-44" body={(customer: CustomerInfo) => <CustomerDetails customer={customer} />} />
+                    <Column header="Action" body={(customer: CustomerInfo) => <Button icon="pi pi-pencil" rounded outlined className="bg-white" aria-label={`Edit ${customer.name}`} onClick={() => openForm(customer)} />} />
                 </DataTable>
             ) : (
                 <TableSkeleton />
@@ -129,7 +151,25 @@ const ManagerPanelPage = () => {
                     </FormField>
                 </div>
 
+                <div className="grid gap-x-4 sm:grid-cols-2">
+                    <FormField label="Status" htmlFor="leadStatus">
+                        <Dropdown inputId="leadStatus" value={leadStatus || null} options={LEAD_STATUSES} onChange={(e) => setLeadStatus(e.value ?? '')} showClear placeholder="Select a Status" />
+                    </FormField>
+                    <FormField label="Row Color" htmlFor="color">
+                        <ColorDropdown inputId="color" value={follow.color} onChange={(color) => updateFollow({ color })} placeholder="Select a Color" />
+                    </FormField>
+                </div>
+
                 <FormField label="Feedback" htmlFor="feedback">
+                    <Dropdown
+                        value={null}
+                        options={FEEDBACKS}
+                        onChange={(e) => updateFollow({ feedback: [follow.feedback?.trim(), e.value].filter(Boolean).join('. ') })}
+                        filter
+                        placeholder="Add a common feedback"
+                        aria-label="Add a common feedback"
+                        className="mb-2"
+                    />
                     <InputTextarea id="feedback" value={follow.feedback ?? ''} onChange={(e) => updateFollow({ feedback: e.target.value })} rows={3} />
                 </FormField>
             </Dialog>
@@ -137,4 +177,19 @@ const ManagerPanelPage = () => {
     );
 };
 
-export default ManagerPanelPage;
+/** A notification links here with `?search=` or `?today=1`. The key starts again for each new link. */
+const ManagerPanelFromUrl = () => {
+    const params = useSearchParams();
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    return <ManagerPanel key={params.toString()} initialFilters={{ search: params.get('search') ?? '', days: params.has('today') ? [today, today] : null }} />;
+};
+
+export default function ManagerPanelPage() {
+    return (
+        <Suspense fallback={<TableSkeleton />}>
+            <ManagerPanelFromUrl />
+        </Suspense>
+    );
+}

@@ -10,10 +10,13 @@ import { InputText } from 'primereact/inputtext';
 import { Toast } from 'primereact/toast';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import AddressList from '@/components/AddressList';
+import ContactCell from '@/components/ContactCell';
+import CustomerDetails from '@/components/CustomerDetails';
 import DialogFooter from '@/components/DialogFooter';
 import FormField from '@/components/FormField';
+import MoneyInput from '@/components/MoneyInput';
 import StatusToggle from '@/components/StatusToggle';
-import TableHeader from '@/components/TableHeader';
+import CustomerFilters, { matchesFilters, type Filters } from '@/components/managerPanel/CustomerFilters';
 import TableSkeleton from '@/components/TableSkeleton';
 import { tableProps } from '@/components/tableProps';
 import { useNotify } from '@/hooks/useNotify';
@@ -21,9 +24,10 @@ import { customerInfoService } from '@/services/customerInfo';
 import { masterDataServices } from '@/services/masterData';
 import type { ActiveStatus, CustomerInfo, CustomerInfoPayload } from '@/types';
 import { createId } from '@/utils/createId';
+import { getCustomerOptions, LEAD_STATUSES, mergeOptions } from '@/utils/customerOptions';
 import { getActiveNames } from '@/utils/getActiveNames';
 
-type TextField = 'name' | 'phone' | 'email' | 'whatsapp' | 'details';
+type TextField = 'name' | 'phone' | 'email' | 'whatsapp' | 'details' | 'source' | 'building' | 'tank' | 'contactDates';
 
 const createEmptyForm = (): CustomerInfoPayload => ({
     zone: '',
@@ -34,10 +38,16 @@ const createEmptyForm = (): CustomerInfoPayload => ({
     phone: '',
     email: '',
     whatsapp: '',
-    details: ''
+    details: '',
+    source: '',
+    building: '',
+    tank: '',
+    leadStatus: '',
+    contactDates: '',
+    quotedPrice: null
 });
 
-const toForm = ({ zone, category, name, address, asset, phone, email, whatsapp, details }: CustomerInfo): CustomerInfoPayload => ({
+const toForm = ({ zone, category, name, address, asset, phone, email, whatsapp, details, source, building, tank, leadStatus, contactDates, quotedPrice }: CustomerInfo): CustomerInfoPayload => ({
     zone,
     category,
     name,
@@ -46,7 +56,13 @@ const toForm = ({ zone, category, name, address, asset, phone, email, whatsapp, 
     phone: phone ?? '',
     email: email ?? '',
     whatsapp: whatsapp ?? '',
-    details: details ?? ''
+    details: details ?? '',
+    source: source ?? '',
+    building: building ?? '',
+    tank: tank ?? '',
+    leadStatus: leadStatus ?? '',
+    contactDates: contactDates ?? '',
+    quotedPrice
 });
 
 const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
@@ -58,18 +74,22 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
     const [form, setForm] = useState(createEmptyForm);
     const [formVisible, setFormVisible] = useState(false);
     const [submitted, setSubmitted] = useState(false);
-    const [search, setSearch] = useState(initialSearch);
+    const [sources, setSources] = useState<string[]>([]);
+    const [filters, setFilters] = useState<Filters>({ search: initialSearch });
     // The table ignores the first value of its `globalFilter` prop, but not of `filters`.
-    const filters = useMemo(() => ({ global: { value: search, matchMode: FilterMatchMode.CONTAINS } }), [search]);
+    const tableFilters = useMemo(() => ({ global: { value: filters.search, matchMode: FilterMatchMode.CONTAINS } }), [filters.search]);
+    const visible = useMemo(() => customers?.filter((customer) => matchesFilters(customer, filters)), [customers, filters]);
+    const used = useMemo(() => getCustomerOptions(customers ?? []), [customers]);
 
     const load = useCallback(() => customerInfoService.list().then(setCustomers).catch(notifyError), [notifyError]);
 
     useEffect(() => {
         load();
-        Promise.all([masterDataServices.zone.list(), masterDataServices.category.list()])
-            .then(([zoneList, categoryList]) => {
+        Promise.all([masterDataServices.zone.list(), masterDataServices.category.list(), masterDataServices.dataSource.list()])
+            .then(([zoneList, categoryList, sourceList]) => {
                 setZones(getActiveNames(zoneList));
                 setCategories(getActiveNames(categoryList));
+                setSources(getActiveNames(sourceList));
             })
             .catch(notifyError);
     }, [load, notifyError]);
@@ -113,7 +133,7 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
 
         return (
             <FormField label={label} htmlFor={field} error={missing && `${label} is required.`}>
-                <Dropdown inputId={field} value={form[field]} options={options} onChange={(e) => updateForm({ [field]: e.value ?? '' })} showClear placeholder={`Select a ${label}`} invalid={missing} />
+                <Dropdown inputId={field} value={form[field]} options={options} onChange={(e) => updateForm({ [field]: e.value ?? '' })} filter={options.length > 12} showClear placeholder={`Select a ${label}`} invalid={missing} />
             </FormField>
         );
     };
@@ -128,28 +148,44 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
         );
     };
 
+    /** Offers the values used before, and also takes a new one. */
+    const renderEditable = (field: TextField, label: string, options: string[]) => (
+        <FormField label={label} htmlFor={field}>
+            <Dropdown inputId={field} value={form[field]} options={options} onChange={(e) => updateForm({ [field]: e.value ?? '' })} editable placeholder="Select or type" emptyMessage="Type a value" />
+        </FormField>
+    );
+
     return (
         <div className="card">
             <Toast ref={toast} />
-            <h2 className="mt-0 mb-6">Customer Information</h2>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="m-0">Customer Information</h2>
+                <Button label="Add Information" icon="pi pi-plus" onClick={() => openForm()} />
+            </div>
 
             {customers ? (
                 <DataTable
                     {...tableProps}
-                    value={customers}
-                    filters={filters}
+                    value={visible}
+                    filters={tableFilters}
                     globalFilterFields={['name', 'phone', 'email', 'zone', 'category', 'details']}
                     currentPageReportTemplate="Showing {first} to {last} Out of {totalRecords} Customers"
-                    emptyMessage="Customer Information is Empty."
-                    header={<TableHeader search={initialSearch} onSearch={setSearch} addLabel="Add Information" onAdd={() => openForm()} />}
+                    emptyMessage={customers.length ? 'No customers match your search.' : 'Customer Information is Empty.'}
+                    header={<CustomerFilters customers={customers} filters={filters} onChange={setFilters} showActive />}
                 >
-                    <Column field="name" header="Name" sortable />
-                    <Column field="phone" header="Phone" />
-                    <Column field="email" header="Email" />
-                    <Column header="Address" body={(customer: CustomerInfo) => <AddressList addresses={customer.address} />} />
-                    <Column field="zone" header="Zone" />
-                    <Column field="category" header="Category" />
-                    <Column field="details" header="Details" />
+                    <Column field="name" header="Name" sortable bodyClassName="min-w-28 wrap-anywhere" />
+                    <Column header="Contact" body={(customer: CustomerInfo) => <ContactCell customer={customer} />} />
+                    <Column header="Address" bodyClassName="min-w-36 wrap-anywhere" body={(customer: CustomerInfo) => <AddressList addresses={customer.address} />} />
+                    <Column
+                        header="Zone"
+                        body={({ zone, category }: CustomerInfo) => (
+                            <>
+                                <div>{zone}</div>
+                                <div className="text-sm">{category}</div>
+                            </>
+                        )}
+                    />
+                    <Column field="details" header="Details" bodyClassName="min-w-40" body={(customer: CustomerInfo) => <CustomerDetails customer={customer} />} />
                     <Column header="Status" body={(customer: CustomerInfo) => <StatusToggle status={customer.is_active} onChange={(status) => toggle(customer._id, status)} />} />
                     <Column header="Action" body={(customer: CustomerInfo) => <Button icon="pi pi-pencil" severity="success" rounded aria-label="Edit" onClick={() => openForm(customer)} />} />
                 </DataTable>
@@ -166,8 +202,8 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
                 onHide={() => setFormVisible(false)}
             >
                 <div className="grid gap-x-4 sm:grid-cols-2">
-                    {renderDropdown('zone', 'Zone', zones)}
-                    {renderDropdown('category', 'Category', categories)}
+                    {renderDropdown('zone', 'Zone', mergeOptions(zones, used.zones).sort())}
+                    {renderDropdown('category', 'Category', mergeOptions(categories, used.categories))}
                     {renderText('name', 'Name', true)}
                     {renderText('phone', 'Phone')}
                     {renderText('email', 'Email')}
@@ -183,10 +219,31 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
 
                 {form.asset.map((asset, i) => (
                     <FormField key={i} label="Asset" htmlFor={`asset-${i}`}>
-                        <InputText id={`asset-${i}`} value={asset} onChange={(e) => updateForm({ asset: form.asset.map((item, index) => (index === i ? e.target.value : item)) })} />
+                        <Dropdown
+                            inputId={`asset-${i}`}
+                            value={asset}
+                            options={used.assets}
+                            onChange={(e) => updateForm({ asset: form.asset.map((item, index) => (index === i ? e.value ?? '' : item)) })}
+                            editable
+                            placeholder="Select or type"
+                            emptyMessage="Type a value"
+                        />
                     </FormField>
                 ))}
                 <Button label="Add" icon="pi pi-plus" className="mb-4 w-40" onClick={() => updateForm({ asset: [...form.asset, ''] })} />
+
+                <div className="grid gap-x-4 sm:grid-cols-2">
+                    <FormField label="Status" htmlFor="leadStatus">
+                        <Dropdown inputId="leadStatus" value={form.leadStatus || null} options={LEAD_STATUSES} onChange={(e) => updateForm({ leadStatus: e.value ?? '' })} showClear placeholder="Select a Status" />
+                    </FormField>
+                    <FormField label="Quoted Price" htmlFor="quotedPrice">
+                        <MoneyInput id="quotedPrice" value={form.quotedPrice} onChange={(quotedPrice) => updateForm({ quotedPrice })} />
+                    </FormField>
+                    {renderEditable('building', 'Building (floors and flats)', used.buildings)}
+                    {renderEditable('tank', 'Water Tank', used.tanks)}
+                    {renderEditable('source', 'Source', mergeOptions(used.sources, sources))}
+                    {renderText('contactDates', 'Called On')}
+                </div>
 
                 {renderText('details', 'Details')}
             </Dialog>

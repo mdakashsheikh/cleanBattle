@@ -6,13 +6,15 @@ import BarList from '@/components/dashboard/BarList';
 import DashboardCard from '@/components/dashboard/DashboardCard';
 import DashboardSkeleton from '@/components/dashboard/DashboardSkeleton';
 import FollowUpList from '@/components/dashboard/FollowUpList';
+import RevenueTiles from '@/components/dashboard/RevenueTiles';
 import StatTile from '@/components/dashboard/StatTile';
 import DonutChart from '@/components/dashboard/DonutChart';
 import WeekChart from '@/components/dashboard/WeekChart';
 import WelcomeBanner from '@/components/dashboard/WelcomeBanner';
 import { useNotify } from '@/hooks/useNotify';
 import { customerInfoService } from '@/services/customerInfo';
-import type { CustomerInfo } from '@/types';
+import { paymentService } from '@/services/payments';
+import type { CustomerInfo, Payment } from '@/types';
 import { getDashboardStats } from '@/utils/dashboardStats';
 
 const CUSTOMERS = '/admin/pages/customer_info';
@@ -21,9 +23,11 @@ const MANAGER_PANEL = '/admin/pages/manager_panel';
 const DashboardPage = () => {
     const { toast, notifyError } = useNotify();
     const [customers, setCustomers] = useState<CustomerInfo[] | null>(null);
+    const [payments, setPayments] = useState<Payment[] | null>(null);
 
     useEffect(() => {
         customerInfoService.list().then(setCustomers).catch(notifyError);
+        paymentService.list().then(setPayments).catch(notifyError);
     }, [notifyError]);
 
     const stats = useMemo(() => customers && getDashboardStats(customers), [customers]);
@@ -43,6 +47,8 @@ const DashboardPage = () => {
         <div className="flex flex-col gap-6">
             <Toast ref={toast} />
             <WelcomeBanner todayCount={todayCount} overdueCount={overdueCount} weekCount={stats.week.reduce((sum, day) => sum + day.count, 0)} />
+
+            <RevenueTiles payments={payments} />
 
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
                 <StatTile label="Active customers" value={activeCount} note={`${inactiveCount} inactive`} icon="pi-users" tone="indigo" href={CUSTOMERS} />

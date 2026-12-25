@@ -2,6 +2,8 @@ import type { CustomerInfo, FollowUp } from '@/types';
 
 export type FollowUpStatus = 'overdue' | 'today' | 'upcoming';
 
+export type NearbyDay = 'yesterday' | 'today' | 'tomorrow';
+
 export interface ScheduledFollowUp {
     customer: CustomerInfo;
     follow: FollowUp;
@@ -27,6 +29,27 @@ const getStatus = (date: Date, today: number): FollowUpStatus => {
     if (day < today) return 'overdue';
     return day === today ? 'today' : 'upcoming';
 };
+
+/** Tells if a follow up is yesterday, today or tomorrow. Any other day gives undefined. */
+export function getNearbyDay(followDate: FollowUp['followDate'], now = new Date()): NearbyDay | undefined {
+    if (!followDate) return undefined;
+
+    const day = startOfDay(new Date(followDate));
+    const dayFromToday = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime();
+
+    if (day === dayFromToday(-1)) return 'yesterday';
+    if (day === dayFromToday(0)) return 'today';
+    return day === dayFromToday(1) ? 'tomorrow' : undefined;
+}
+
+/** The days from the first to the last date, both included. Without a last date only the first day counts. */
+export function isInDays(followDate: FollowUp['followDate'], [first, last]: (Date | null)[]) {
+    if (!first) return true;
+    if (!followDate) return false;
+
+    const day = startOfDay(new Date(followDate));
+    return day >= startOfDay(first) && day <= startOfDay(last ?? first);
+}
 
 /** Largest first. Groups past the limit are added up as "Other". */
 export function countBy(values: (string | undefined)[], limit = 6): CountItem[] {

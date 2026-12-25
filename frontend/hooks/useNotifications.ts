@@ -1,12 +1,16 @@
+import { claimDailyAlert } from '@/utils/followUpAlert';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { notificationService } from '@/services/notifications';
-import type { NotificationList, QuoteNotification } from '@/types';
+import type { FollowUpNotification, NotificationList, QuoteNotification } from '@/types';
 
 const POLL_MS = 15_000;
 
-/** Keeps the notifications up to date. Calls `onNew` for those that arrive while the page is open. */
-export function useNotifications(onNew: (items: QuoteNotification[]) => void) {
-    const [list, setList] = useState<NotificationList>({ items: [], unread: 0 });
+/**
+ * Keeps the notifications up to date. Calls `onNew` for requests that arrive while the page is open,
+ * and `onFollowUps` once per day: at midnight, or when the admin opens the panel after it.
+ */
+export function useNotifications(onNew: (items: QuoteNotification[]) => void, onFollowUps: (items: FollowUpNotification[]) => void) {
+    const [list, setList] = useState<NotificationList>({ items: [], unread: 0, day: '', followUps: [] });
     const newestSeen = useRef<string | null>(null);
 
     const refresh = useCallback(async () => {
@@ -18,7 +22,10 @@ export function useNotifications(onNew: (items: QuoteNotification[]) => void) {
         // The first load only fills the list.
         const arrived = seen === null ? [] : next.items.filter((item) => !item.readAt && item.createdAt > seen);
         if (arrived.length) onNew(arrived);
-    }, [onNew]);
+
+        const waiting = next.followUps.filter((item) => !item.isRead);
+        if (waiting.length && claimDailyAlert(next.day)) onFollowUps(waiting);
+    }, [onNew, onFollowUps]);
 
     useEffect(() => {
         // A failed check is not shown: the next one follows soon.
