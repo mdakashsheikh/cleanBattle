@@ -17,7 +17,7 @@ Website and admin panel for a cleaning service: water tanks, pipelines, sofas, c
 - **Dashboard:** revenue, money not yet given to the office, customers, follow ups that are due or late, and the next 7 days.
 - **Customer Information:** all customers. Requests from the website are added here.
 - **Manager Panel:** follow up dates, priority and feedback for each customer. Rows can have a color.
-- **Team Work:** teams of 3 or 4 people, and which customer each team goes to on each day.
+- **Team Work:** teams of 3 or 4 people, and which customer each team goes to on each day. Finished work sets the customer's last work date.
 - **Payments:** money received by bKash, Nagad, Rocket, bank or cash, and the cash that is still with a worker. Payments are typed in; nothing is charged online. Every payment gets an invoice to send by WhatsApp or as a PDF. The phone and email on it come from `frontend/landing/contact.ts`.
 - **Master Data:** data sources, data groups, types of work, zones and categories. The form on the website uses the active types of work, zones and categories.
 

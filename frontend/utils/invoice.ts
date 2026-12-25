@@ -1,9 +1,10 @@
 import { contact } from '@/landing/contact';
 import type { Payment } from '@/types';
 import { formatMoney } from './formatMoney';
+import { toDayText } from './workDay';
 
-/** For example "INV-00001". */
-export const getInvoiceNumber = ({ invoiceNo }: Payment) => `INV-${String(invoiceNo).padStart(5, '0')}`;
+/** For example "INV-20261225-00001". Uses the day it was saved, because the payment date can be edited. */
+export const getInvoiceNumber = ({ invoiceNo, createdAt }: Payment) => `INV-${toDayText(new Date(createdAt)).replaceAll('-', '')}-${String(invoiceNo).padStart(5, '0')}`;
 
 export const formatInvoiceDate = ({ paidAt }: Payment) => new Date(paidAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 

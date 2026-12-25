@@ -22,7 +22,7 @@ const Invoice = ({ payment, ref }: { payment: Payment; ref: Ref<HTMLDivElement> 
                 </div>
                 <div className="text-right">
                     <div className="text-2xl font-semibold text-navy">Invoice</div>
-                    <div className="mt-1 font-medium text-gray-900">{getInvoiceNumber(payment)}</div>
+                    <div className="mt-1 text-lg font-semibold whitespace-nowrap text-gray-900">{getInvoiceNumber(payment)}</div>
                     <div className="text-sm">{formatInvoiceDate(payment)}</div>
                 </div>
             </div>

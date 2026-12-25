@@ -12,6 +12,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import AddressList from '@/components/AddressList';
 import ContactCell from '@/components/ContactCell';
 import CustomerDetails from '@/components/CustomerDetails';
+import CustomerDialog, { CustomerName, onCustomerRowClick } from '@/components/CustomerDialog';
 import DialogFooter from '@/components/DialogFooter';
 import FormField from '@/components/FormField';
 import MoneyInput from '@/components/MoneyInput';
@@ -68,6 +69,7 @@ const toForm = ({ zone, category, name, address, asset, phone, email, whatsapp, 
 const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
     const { toast, notifySuccess, notifyError } = useNotify();
     const [customers, setCustomers] = useState<CustomerInfo[] | null>(null);
+    const [viewed, setViewed] = useState<CustomerInfo | null>(null);
     const [zones, setZones] = useState<string[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -167,13 +169,15 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
                 <DataTable
                     {...tableProps}
                     value={visible}
+                    rowClassName={() => 'cursor-pointer hover:brightness-97'}
+                    onRowClick={onCustomerRowClick(setViewed)}
                     filters={tableFilters}
                     globalFilterFields={['name', 'phone', 'email', 'zone', 'category', 'details']}
                     currentPageReportTemplate="Showing {first} to {last} Out of {totalRecords} Customers"
                     emptyMessage={customers.length ? 'No customers match your search.' : 'Customer Information is Empty.'}
                     header={<CustomerFilters customers={customers} filters={filters} onChange={setFilters} showActive />}
                 >
-                    <Column field="name" header="Name" sortable bodyClassName="min-w-28 wrap-anywhere" />
+                    <Column field="name" header="Name" sortable bodyClassName="min-w-28" body={(customer: CustomerInfo) => <CustomerName customer={customer} onOpen={setViewed} />} />
                     <Column header="Contact" body={(customer: CustomerInfo) => <ContactCell customer={customer} />} />
                     <Column header="Address" bodyClassName="min-w-36 wrap-anywhere" body={(customer: CustomerInfo) => <AddressList addresses={customer.address} />} />
                     <Column
@@ -191,6 +195,17 @@ const CustomerInfoTable = ({ initialSearch }: { initialSearch: string }) => {
                 </DataTable>
             ) : (
                 <TableSkeleton />
+            )}
+
+            {viewed && (
+                <CustomerDialog
+                    customer={viewed}
+                    onEdit={() => {
+                        setViewed(null);
+                        openForm(viewed);
+                    }}
+                    onClose={() => setViewed(null)}
+                />
             )}
 
             <Dialog

@@ -81,6 +81,8 @@ type NullableText = 'phone' | 'email' | 'whatsapp' | 'details' | 'source' | 'bui
 export interface CustomerInfo extends Omit<CustomerInfoPayload, NullableText>, Record<NullableText, string | null> {
     _id: string;
     follows: FollowUp[];
+    /** The day of the newest finished work, as in "2026-12-25". */
+    lastWorkDate: string | null;
     is_active: ActiveStatus;
     date: string;
 }
@@ -152,6 +154,7 @@ export interface Payment {
     handedOverAt: string | null;
     note: string | null;
     paidAt: string;
+    createdAt: string;
 }
 
 export interface ListResponse<T> {
