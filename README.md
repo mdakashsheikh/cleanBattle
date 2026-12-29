@@ -80,6 +80,8 @@ npm run dev
 | --- | --- |
 | Phone, WhatsApp and email on the website | Edit `frontend/landing/contact.ts` |
 | Texts on the website | Edit `frontend/landing/content.ts` |
+| Address of the website, for Google and shared links | Set `SITE_URL` in `frontend/.env.local` or at your host, then build again |
+| Picture shown when the website is shared | Replace `opengraph-image.png` in `frontend/app` (Bangla) and `frontend/app/en` (English) |
 | Choices in the website form | Use Master Data in the admin panel |
 | Admin name, email and password | Open the profile page in the admin panel |
 

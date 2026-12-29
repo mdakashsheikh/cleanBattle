@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { siteUrl } from '@/landing/siteUrl';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
     title: 'CleanBattle',
-    icons: '/favicon1.png'
+    metadataBase: siteUrl ? new URL(siteUrl) : undefined
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

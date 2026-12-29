@@ -7,13 +7,19 @@ interface TextBlock {
     text: string;
 }
 
+interface Service extends TextBlock {
+    icon: ServiceIconName;
+    /** The full name of the service, for search engines. */
+    seoName: string;
+}
+
 export interface LandingContent {
     metaTitle: string;
     metaDescription: string;
     nav: { services: string; signs: string; steps: string; quote: string };
     otherLanguage: { label: string; href: string };
     hero: { title: [string, string]; text: string; primary: string; secondary: string; imageAlt: string };
-    services: { title: string; text: string; main: (TextBlock & { icon: ServiceIconName })[]; more: (TextBlock & { icon: ServiceIconName })[] };
+    services: { title: string; text: string; main: Service[]; more: Service[] };
     signs: { title: string; text: string; items: TextBlock[] };
     steps: { title: string; items: TextBlock[] };
     form: {
@@ -44,8 +50,8 @@ export interface LandingContent {
 }
 
 const bn: LandingContent = {
-    metaTitle: 'CleanBattle | পানির ট্যাংক ও পাইপলাইন পরিষ্কার',
-    metaDescription: 'ওভারহেড ট্যাংক, পানির পাইপলাইন, সোফা, কার্পেট ও পুরো বাসা পরিষ্কার করার সার্ভিস।',
+    metaTitle: 'ঢাকায় পানির ট্যাংক ও পাইপলাইন পরিষ্কার | CleanBattle',
+    metaDescription: 'ঢাকায় বাসা, অফিস ও রেস্টুরেন্টের ওভারহেড পানির ট্যাংক ও পাইপলাইন পরিষ্কার করি। সাথে সোফা, কার্পেট আর পুরো বাসার ডিপ ক্লিনিং। ফর্ম পূরণ করে দাম জানুন।',
     nav: { services: 'সার্ভিস', signs: 'কখন দরকার', steps: 'যেভাবে কাজ হয়', quote: 'দাম জানুন' },
     otherLanguage: { label: 'English', href: '/en' },
     hero: {
@@ -57,16 +63,16 @@ const bn: LandingContent = {
     },
     services: {
         title: 'আমরা যা পরিষ্কার করি',
-        text: 'বাসা, অফিস, রেস্টুরেন্ট বা হাসপাতাল, যেখানেই দরকার।',
+        text: 'ঢাকার বাসা, অফিস, রেস্টুরেন্ট বা হাসপাতাল, যেখানেই দরকার।',
         main: [
-            { icon: 'tank', title: 'ওভারহেড ট্যাংক', text: 'ট্যাংকের তলার কাদা, দেয়ালের শ্যাওলা আর জমে থাকা ময়লা তুলে ভেতরটা ধুয়ে দিই।' },
-            { icon: 'pipe', title: 'পানির পাইপলাইন', text: 'পাইপের ভেতরে জমা আয়রন আর ময়লা বের করি, যাতে পানি আবার ঠিকমতো চলে।' }
+            { icon: 'tank', seoName: 'পানির ট্যাংক পরিষ্কার', title: 'ওভারহেড ট্যাংক', text: 'ট্যাংকের তলার কাদা, দেয়ালের শ্যাওলা আর জমে থাকা ময়লা তুলে ভেতরটা ধুয়ে দিই।' },
+            { icon: 'pipe', seoName: 'পানির পাইপলাইন পরিষ্কার', title: 'পানির পাইপলাইন', text: 'পাইপের ভেতরে জমা আয়রন আর ময়লা বের করি, যাতে পানি আবার ঠিকমতো চলে।' }
         ],
         more: [
-            { icon: 'sofa', title: 'সোফা', text: 'ধুলা, দাগ আর গন্ধ দূর করা' },
-            { icon: 'carpet', title: 'কার্পেট', text: 'আঁশের ভেতরের ময়লা তোলা' },
-            { icon: 'home', title: 'পুরো বাসা', text: 'ঘরের কোণ থেকে ফ্যান পর্যন্ত ডিপ ক্লিনিং' },
-            { icon: 'kitchen', title: 'রান্নাঘর', text: 'হুড, চুলা আর টাইলসের তেল চিটচিটে ভাব' }
+            { icon: 'sofa', seoName: 'সোফা পরিষ্কার', title: 'সোফা', text: 'ধুলা, দাগ আর গন্ধ দূর করা' },
+            { icon: 'carpet', seoName: 'কার্পেট পরিষ্কার', title: 'কার্পেট', text: 'আঁশের ভেতরের ময়লা তোলা' },
+            { icon: 'home', seoName: 'বাসার ডিপ ক্লিনিং', title: 'পুরো বাসা', text: 'ঘরের কোণ থেকে ফ্যান পর্যন্ত ডিপ ক্লিনিং' },
+            { icon: 'kitchen', seoName: 'রান্নাঘর পরিষ্কার', title: 'রান্নাঘর', text: 'হুড, চুলা আর টাইলসের তেল চিটচিটে ভাব' }
         ]
     },
     signs: {
@@ -111,12 +117,12 @@ const bn: LandingContent = {
         tooMany: 'অনেকবার পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
         unavailable: 'ফর্মটি এখন কাজ করছে না। একটু পর পেজটি আবার খুলুন।'
     },
-    footer: 'পানির ট্যাংক, পাইপলাইন ও বাসা পরিষ্কারের সার্ভিস'
+    footer: 'ঢাকায় পানির ট্যাংক, পাইপলাইন ও বাসা পরিষ্কারের সার্ভিস'
 };
 
 const en: LandingContent = {
-    metaTitle: 'CleanBattle | Water tank and pipeline cleaning',
-    metaDescription: 'Cleaning for overhead tanks, water pipelines, sofas, carpets and whole homes.',
+    metaTitle: 'Water Tank and Pipeline Cleaning in Dhaka | CleanBattle',
+    metaDescription: 'We clean overhead water tanks and pipelines for homes, offices and restaurants in Dhaka, as well as sofas, carpets and entire homes. Fill in the form to get a price.',
     nav: { services: 'Services', signs: 'When to clean', steps: 'How it works', quote: 'Get a price' },
     otherLanguage: { label: 'বাংলা', href: '/' },
     hero: {
@@ -128,16 +134,16 @@ const en: LandingContent = {
     },
     services: {
         title: 'What we clean',
-        text: 'For homes, offices, restaurants and hospitals.',
+        text: 'For homes, offices, restaurants and hospitals in Dhaka.',
         main: [
-            { icon: 'tank', title: 'Overhead tanks', text: 'We remove the mud at the bottom, the algae on the walls and the dirt in between, then wash the inside.' },
-            { icon: 'pipe', title: 'Water pipelines', text: 'We clear out the iron and dirt that build up inside the pipes, so water flows properly again.' }
+            { icon: 'tank', seoName: 'Water tank cleaning', title: 'Overhead tanks', text: 'We remove the mud at the bottom, the algae on the walls and the dirt in between, then wash the inside.' },
+            { icon: 'pipe', seoName: 'Water pipeline cleaning', title: 'Water pipelines', text: 'We clear out the iron and dirt that build up inside the pipes, so water flows properly again.' }
         ],
         more: [
-            { icon: 'sofa', title: 'Sofas', text: 'Dust, stains and smells removed' },
-            { icon: 'carpet', title: 'Carpets', text: 'Dirt lifted out of the fibres' },
-            { icon: 'home', title: 'Whole homes', text: 'Deep cleaning, from corners to fans' },
-            { icon: 'kitchen', title: 'Kitchens', text: 'Grease off the hood, stove and tiles' }
+            { icon: 'sofa', seoName: 'Sofa cleaning', title: 'Sofas', text: 'Dust, stains and smells removed' },
+            { icon: 'carpet', seoName: 'Carpet cleaning', title: 'Carpets', text: 'Dirt lifted out of the fibres' },
+            { icon: 'home', seoName: 'Home deep cleaning', title: 'Whole homes', text: 'Deep cleaning, from corners to fans' },
+            { icon: 'kitchen', seoName: 'Kitchen cleaning', title: 'Kitchens', text: 'Grease off the hood, stove and tiles' }
         ]
     },
     signs: {
@@ -182,7 +188,7 @@ const en: LandingContent = {
         tooMany: 'Too many requests. Please try again in a few minutes.',
         unavailable: 'The form is not working right now. Please reload the page in a moment.'
     },
-    footer: 'Water tank, pipeline and home cleaning'
+    footer: 'Water tank, pipeline and home cleaning in Dhaka'
 };
 
 export const landingContent: Record<Language, LandingContent> = { bn, en };
