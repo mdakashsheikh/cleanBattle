@@ -5,25 +5,42 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CustomerInfoDto, ManagerPanelDto } from './customer-info.dto.js';
 
-/** The newest finished work, so the date follows when that work is edited or deleted. */
+/** Read from the work itself, so it follows when that work is edited or deleted. */
 const include = {
   jobs: {
-    where: { status: 'done' },
+    where: { status: { in: ['planned', 'done'] } },
     orderBy: { workDate: 'desc' },
-    take: 1,
-    select: { workDate: true },
+    select: {
+      status: true,
+      workDate: true,
+      startTime: true,
+      team: { select: { name: true } },
+    },
   },
 } satisfies Prisma.CustomerInfoInclude;
 
 type CustomerRow = Prisma.CustomerInfoGetPayload<{ include: typeof include }>;
 
+const toDay = (date: Date) => date.toISOString().slice(0, 10);
+
 function toCustomerResponse({ jobs, ...row }: CustomerRow) {
+  const lastDone = jobs.find(({ status }) => status === 'done');
+  const nextPlanned = jobs.findLast(({ status }) => status === 'planned');
+
   return toResponse({
     ...row,
     // Prisma returns Decimal, which JSON would turn into a string.
     quotedPrice: row.quotedPrice?.toNumber() ?? null,
     /** As in "2026-12-25". */
-    lastWorkDate: jobs[0]?.workDate.toISOString().slice(0, 10) ?? null,
+    lastWorkDate: lastDone ? toDay(lastDone.workDate) : null,
+    /** The first visit that is not done yet. */
+    plannedWork: nextPlanned
+      ? {
+          team: nextPlanned.team.name,
+          workDate: toDay(nextPlanned.workDate),
+          startTime: nextPlanned.startTime,
+        }
+      : null,
   });
 }
 

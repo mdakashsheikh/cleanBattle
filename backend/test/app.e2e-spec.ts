@@ -508,15 +508,21 @@ describe('CleanBattle API', () => {
     await http().get('/jobs?date=today').expect(400);
 
     const lastWorkDate = async () =>
-      (await http().get('/get-customer-info').expect(200)).body.AllData.find(
-        (row: { _id: string }) => row._id === customer._id,
-      ).lastWorkDate;
+      (await find('customer-info', customer._id)).lastWorkDate;
     expect(await lastWorkDate()).toBeNull();
+    expect(await find('customer-info', customer._id)).toMatchObject({
+      leadStatus: 'Team sent',
+      plannedWork: { team: name, workDate: '2026-01-05', startTime: '09:30' },
+    });
     await http()
       .patch(`/jobs/${saved.id}`)
       .send({ ...job, workDate: '2026-01-06', status: 'done' })
       .expect(200);
     expect(await lastWorkDate()).toBe('2026-01-06');
+    expect(await find('customer-info', customer._id)).toMatchObject({
+      leadStatus: 'Completed',
+      plannedWork: null,
+    });
 
     // Older work and work that is not done do not change it.
     for (const other of [
@@ -536,6 +542,24 @@ describe('CleanBattle API', () => {
     await http().delete(`/delete-customer-info/${customer._id}`).expect(409);
     await http().delete(`/jobs/${saved.id}`).expect(204);
     expect(await lastWorkDate()).toBeNull();
+
+    // The status follows the work, but only a status that came from work is undone.
+    const leadStatus = async () =>
+      (await find('customer-info', customer._id)).leadStatus;
+    const { body: next } = await http().post('/jobs').send(job).expect(201);
+    expect(await leadStatus()).toBe('Team sent');
+    await http()
+      .patch(`/jobs/${next.id}`)
+      .send({ ...job, status: 'cancelled' })
+      .expect(200);
+    expect(await leadStatus()).toBe('Booked');
+    await http()
+      .post(`/edit-manager-panel/${customer._id}`)
+      .send({ follows: [], leadStatus: 'No answer' });
+    await http().delete(`/jobs/${next.id}`).expect(204);
+    expect(await leadStatus()).toBe('No answer');
+    await http().delete(`/jobs/${next.id}`).expect(404);
+
     await http().delete(`/delete-customer-info/${customer._id}`).expect(200);
     await http()
       .patch(`/teams/${team.id}`)

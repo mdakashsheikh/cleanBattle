@@ -6,7 +6,7 @@ import type { CustomerInfo } from '@/types';
 import { formatMoney } from '@/utils/formatMoney';
 import { formatTime } from '@/utils/formatTime';
 import { toWhatsAppNumber } from '@/utils/invoice';
-import { fromDayText } from '@/utils/workDay';
+import { formatVisit, fromDayText } from '@/utils/workDay';
 
 const formatDay = (date: string | Date) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -53,7 +53,7 @@ interface CustomerDialogProps {
 
 /** Everything that is saved about one customer. Empty fields are left out. */
 const CustomerDialog = ({ customer, onEdit, onClose }: CustomerDialogProps) => {
-    const { name, phone, whatsapp, email, zone, category, address, asset, building, tank, details, source, leadStatus, quotedPrice, contactDates, lastWorkDate, follows, date, is_active } = customer;
+    const { name, phone, whatsapp, email, zone, category, address, asset, building, tank, details, source, leadStatus, quotedPrice, contactDates, lastWorkDate, plannedWork, follows, date, is_active } = customer;
     const [follow] = follows;
     const numbers =
         phone
@@ -104,6 +104,7 @@ const CustomerDialog = ({ customer, onEdit, onClose }: CustomerDialogProps) => {
             <Section
                 title="Work"
                 rows={[
+                    ['Team sent', plannedWork && formatVisit(plannedWork)],
                     ['Last work', lastWorkDate && formatDay(fromDayText(lastWorkDate))],
                     ['Quoted price', quotedPrice != null && formatMoney(quotedPrice)],
                     ['Building', building],

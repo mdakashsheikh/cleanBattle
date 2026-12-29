@@ -1,6 +1,6 @@
 import type { CustomerInfo } from '@/types';
 
-export const LEAD_STATUSES = ['Booked', 'Soft booking', 'No answer', 'Phone off', 'Wrong number', 'Work already done'];
+export const LEAD_STATUSES = ['Booked', 'Team sent', 'Completed', 'Soft booking', 'No answer', 'Phone off', 'Wrong number', 'Work already done'];
 
 /** The remarks written most often in the lead sheet. */
 export const FEEDBACKS = [
