@@ -3,6 +3,7 @@ import { contact } from './contact';
 import { landingContent, type Language } from './content';
 import { landingFont } from './font';
 import QuoteForm from './QuoteForm';
+import { getStructuredData } from './seo';
 import ServiceIcon from './ServiceIcon';
 import WaterPathImage from './WaterPathImage';
 
@@ -17,13 +18,15 @@ const contactLinks = [
 
 const LandingPage = ({ language }: { language: Language }) => {
     const { nav, otherLanguage, hero, services, signs, steps, form, footer } = landingContent[language];
+    const structuredData = getStructuredData(language);
 
     return (
         <div lang={language} className={`${landingFont.className} bg-white text-lg text-ink`}>
+            {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />}
             <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
                 <div className={`${container} flex h-18 items-center justify-between gap-2 sm:gap-4`}>
                     <a href="#top" className="shrink-0">
-                        <img src="/layout/images/logo.png" alt="CleanBattle" className="h-7 sm:h-10" />
+                        <img src="/layout/images/logo.png" alt="CleanBattle" width={886} height={246} className="h-7 w-auto sm:h-10" />
                     </a>
                     <nav className="hidden gap-8 text-base font-medium lg:flex">
                         <a href="#services" className="hover:text-navy hover:underline">
@@ -162,7 +165,7 @@ const LandingPage = ({ language }: { language: Language }) => {
             <footer className="py-10 text-base text-slate-700">
                 <div className={`${container} flex flex-wrap items-center justify-between gap-6`}>
                     <div>
-                        <img src="/layout/images/logo.png" alt="CleanBattle" className="h-8" />
+                        <img src="/layout/images/logo.png" alt="CleanBattle" width={886} height={246} loading="lazy" className="h-8 w-auto" />
                         <p className="mt-3">{footer}</p>
                     </div>
                     <p>© {new Date().getFullYear()} CleanBattle · Nitto Digital</p>

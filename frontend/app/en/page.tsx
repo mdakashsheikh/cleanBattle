@@ -1,14 +1,7 @@
-import type { Metadata } from 'next';
-import { landingContent } from '@/landing/content';
 import LandingPage from '@/landing/LandingPage';
+import { getLandingMetadata } from '@/landing/seo';
 
-const { metaTitle, metaDescription } = landingContent.en;
-
-export const metadata: Metadata = {
-    title: metaTitle,
-    description: metaDescription,
-    openGraph: { title: metaTitle, description: metaDescription, locale: 'en_US', type: 'website' }
-};
+export const metadata = getLandingMetadata('en');
 
 export default function EnglishHomePage() {
     return <LandingPage language="en" />;
