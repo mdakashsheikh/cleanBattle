@@ -6,7 +6,7 @@ import { useState } from 'react';
 import DialogFooter from '@/components/DialogFooter';
 import FormField from '@/components/FormField';
 import type { CustomerInfo, Job, JobPayload, JobStatus, Team } from '@/types';
-import { fromDayText, START_TIMES, toDayText } from '@/utils/workDay';
+import { formatVisit, fromDayText, START_TIMES, toDayText } from '@/utils/workDay';
 
 export const JOB_STATUSES: Record<JobStatus, { label: string; badge: string }> = {
     planned: { label: 'Planned', badge: 'bg-amber-100 text-amber-800' },
@@ -24,6 +24,8 @@ interface JobFormProps {
     job?: Job;
     /** Filled in for new work. */
     teamId?: string;
+    /** Filled in for new work. */
+    customer?: CustomerInfo;
     workDate: string;
     teams: Team[];
     customers: CustomerInfo[];
@@ -32,8 +34,19 @@ interface JobFormProps {
     onClose: () => void;
 }
 
-const JobForm = ({ job, teamId, workDate, teams, customers, services, onSave, onClose }: JobFormProps) => {
-    const [form, setForm] = useState<Partial<JobPayload>>(() => (job ? toJobPayload(job) : { teamId, workDate, status: 'planned' }));
+const JobForm = ({ job, teamId, customer: initialCustomer, workDate, teams, customers, services, onSave, onClose }: JobFormProps) => {
+    const [form, setForm] = useState<Partial<JobPayload>>(() =>
+        job
+            ? toJobPayload(job)
+            : {
+                  teamId,
+                  customerId: initialCustomer?._id,
+                  // The address the follow up was about, if one was chosen.
+                  address: initialCustomer?.follows[0]?.add1 ?? initialCustomer?.address[0]?.add ?? null,
+                  workDate,
+                  status: 'planned'
+              }
+    );
     const [submitted, setSubmitted] = useState(false);
     const [saving, setSaving] = useState(false);
 
@@ -59,6 +72,7 @@ const JobForm = ({ job, teamId, workDate, teams, customers, services, onSave, on
 
     return (
         <Dialog visible header={job ? 'Edit Work' : 'Send a Team'} modal className="p-fluid w-[550px] max-w-[95vw]" footer={<DialogFooter onCancel={onClose} onConfirm={save} />} onHide={onClose}>
+            {!job && customer?.plannedWork && <p className="mt-0 mb-4 rounded-md bg-amber-50 px-3 py-2 text-amber-900">A team is already sent: {formatVisit(customer.plannedWork)}. Saving sends one more.</p>}
             <FormField label="Team" htmlFor="team" error={missing.team && 'Team is required.'}>
                 <Dropdown
                     inputId="team"
@@ -66,6 +80,7 @@ const JobForm = ({ job, teamId, workDate, teams, customers, services, onSave, on
                     options={teams.filter((team) => team.isActive || team.id === job?.teamId).map(({ id, name, members }) => ({ value: id, label: [name, members.map((member) => member.name).join(', ')].filter(Boolean).join(' · ') }))}
                     onChange={(e) => update({ teamId: e.value })}
                     placeholder="Select a Team"
+                    emptyMessage="No active teams. Add one in Team Work."
                     invalid={missing.team}
                 />
             </FormField>

@@ -22,13 +22,16 @@ import FollowUpCell from '@/components/managerPanel/FollowUpCell';
 import { getRowColor } from '@/components/managerPanel/rowColors';
 import TableSkeleton from '@/components/TableSkeleton';
 import { tableProps } from '@/components/tableProps';
+import JobForm from '@/components/teamWork/JobForm';
 import { useNotify } from '@/hooks/useNotify';
 import { customerInfoService } from '@/services/customerInfo';
 import { masterDataServices } from '@/services/masterData';
-import type { CustomerInfo, FollowUp } from '@/types';
+import { jobService, teamService } from '@/services/teams';
+import type { CustomerInfo, FollowUp, JobPayload, Team } from '@/types';
 import { createId } from '@/utils/createId';
 import { FEEDBACKS, LEAD_STATUSES } from '@/utils/customerOptions';
 import { getActiveNames } from '@/utils/getActiveNames';
+import { toDayText } from '@/utils/workDay';
 
 const toDate = (value: FollowUp['followDate']) => (value ? new Date(value) : null);
 
@@ -38,6 +41,10 @@ const ManagerPanel = ({ initialFilters }: { initialFilters: Filters }) => {
     const [viewed, setViewed] = useState<CustomerInfo | null>(null);
     const [priorities, setPriorities] = useState<string[]>([]);
     const [potentials, setPotentials] = useState<string[]>([]);
+    const [teams, setTeams] = useState<Team[]>([]);
+    const [services, setServices] = useState<string[]>([]);
+    /** The customer a team is being sent to. */
+    const [sendTo, setSendTo] = useState<CustomerInfo | null>(null);
     const [selected, setSelected] = useState<CustomerInfo | null>(null);
     const [follow, setFollow] = useState<FollowUp>({});
     const [leadStatus, setLeadStatus] = useState('');
@@ -58,10 +65,12 @@ const ManagerPanel = ({ initialFilters }: { initialFilters: Filters }) => {
 
     useEffect(() => {
         load();
-        Promise.all([masterDataServices.priorityGroup.list(), masterDataServices.potentialCustomer.list()])
-            .then(([priorityList, potentialList]) => {
+        Promise.all([masterDataServices.priorityGroup.list(), masterDataServices.potentialCustomer.list(), masterDataServices.typeOfWork.list(), teamService.list()])
+            .then(([priorityList, potentialList, serviceList, teamList]) => {
                 setPriorities(getActiveNames(priorityList));
                 setPotentials(getActiveNames(potentialList));
+                setServices(getActiveNames(serviceList).map((name) => name.trim()));
+                setTeams(teamList);
             })
             .catch(notifyError);
     }, [load, notifyError]);
@@ -89,6 +98,17 @@ const ManagerPanel = ({ initialFilters }: { initialFilters: Filters }) => {
             await customerInfoService.updateFollows(selected._id, [{ ...follow, id: follow.id ?? createId() }], leadStatus);
             closeForm();
             notifySuccess('Follow is Updated');
+            await load();
+        } catch (error) {
+            notifyError(error);
+        }
+    };
+
+    const sendTeam = async (data: JobPayload) => {
+        try {
+            await jobService.create(data);
+            setSendTo(null);
+            notifySuccess('Team is Sent to Work');
             await load();
         } catch (error) {
             notifyError(error);
@@ -128,11 +148,21 @@ const ManagerPanel = ({ initialFilters }: { initialFilters: Filters }) => {
                     />
                     <Column field="follows.0.followDate" header="Follow Up" headerClassName="whitespace-nowrap" sortable body={(customer: CustomerInfo) => <FollowUpCell follow={customer.follows[0]} />} />
                     <Column field="details" header="Details" bodyClassName="min-w-44" body={(customer: CustomerInfo) => <CustomerDetails customer={customer} />} />
-                    <Column header="Action" body={(customer: CustomerInfo) => <Button icon="pi pi-pencil" rounded outlined className="bg-white" aria-label={`Edit ${customer.name}`} onClick={() => openForm(customer)} />} />
+                    <Column
+                        header="Action"
+                        body={(customer: CustomerInfo) => (
+                            <div className="flex gap-2">
+                                <Button icon="pi pi-pencil" rounded outlined className="bg-white" aria-label={`Edit ${customer.name}`} onClick={() => openForm(customer)} />
+                                <Button icon="pi pi-send" rounded outlined className="bg-white" title="Send a team" aria-label={`Send a team to ${customer.name}`} onClick={() => setSendTo(customer)} />
+                            </div>
+                        )}
+                    />
                 </DataTable>
             ) : (
                 <TableSkeleton />
             )}
+
+            {sendTo && customers && <JobForm customer={sendTo} workDate={toDayText(new Date())} teams={teams} customers={customers} services={services} onSave={sendTeam} onClose={() => setSendTo(null)} />}
 
             {viewed && (
                 <CustomerDialog

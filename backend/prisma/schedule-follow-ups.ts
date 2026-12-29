@@ -27,6 +27,8 @@ const ORDER = [
   'Booked',
   'No status',
   'No answer',
+  'Team sent',
+  'Completed',
   'Work already done',
   'Phone off',
   'Wrong number',

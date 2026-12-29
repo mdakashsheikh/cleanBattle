@@ -16,11 +16,92 @@
     --color-sky: #00aeef;
     --color-mist: #eef8fd;
 
-    --animate-water-flow: water-flow 1.4s linear infinite;
+    --animate-wave: wave 9s linear infinite;
 
-    @keyframes water-flow {
+    /* The wave is twice as wide as its box and repeats, so half its width is a full loop. */
+    @keyframes wave {
         to {
-            stroke-dashoffset: -38;
+            transform: translateX(-50%);
         }
+    }
+
+    --animate-bob: bob 4s ease-in-out infinite alternate;
+
+    @keyframes bob {
+        from {
+            transform: scaleY(0.72);
+        }
+        to {
+            transform: scaleY(1.08);
+        }
+    }
+
+    --animate-rise-in: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+    @keyframes rise-in {
+        from {
+            opacity: 0;
+            translate: 0 1.75rem;
+        }
+    }
+
+    --animate-cloud: cloud 34s linear infinite;
+
+    @keyframes cloud {
+        from {
+            transform: translateX(-130px);
+        }
+        to {
+            transform: translateX(490px);
+        }
+    }
+
+    --animate-sun: sun 6s ease-in-out infinite alternate;
+
+    @keyframes sun {
+        to {
+            transform: scale(1.18);
+        }
+    }
+
+    --animate-sway: sway 4s ease-in-out infinite alternate;
+
+    @keyframes sway {
+        from {
+            transform: rotate(-5deg);
+        }
+        to {
+            transform: rotate(6deg);
+        }
+    }
+
+    --animate-pipe-flow: pipe-flow 1.4s linear infinite;
+
+    @keyframes pipe-flow {
+        to {
+            background-position-x: 38px;
+        }
+    }
+}
+
+/* Fades in while scrolling into view. Browsers without scroll timelines just show the content. */
+@utility reveal {
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            animation-name: reveal;
+            animation-duration: auto;
+            animation-timing-function: ease-out;
+            animation-fill-mode: both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 22%;
+        }
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        translate: 0 4.5rem;
+        scale: 0.95;
     }
 }

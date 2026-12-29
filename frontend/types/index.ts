@@ -83,6 +83,8 @@ export interface CustomerInfo extends Omit<CustomerInfoPayload, NullableText>, R
     follows: FollowUp[];
     /** The day of the newest finished work, as in "2026-12-25". */
     lastWorkDate: string | null;
+    /** The first visit that is not done yet. */
+    plannedWork: { team: string; workDate: string; startTime: string | null } | null;
     is_active: ActiveStatus;
     date: string;
 }
